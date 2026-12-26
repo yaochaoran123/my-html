@@ -1404,7 +1404,7 @@
     var inviteSeq = 0;
     function openInviteModal() {
       var seq = ++inviteSeq;
-      var pendingCode = nextStartCode();
+      var pendingCode = nextInviteCode();
       openModal('我要邀请别人', '邀请码按 0000001 起顺序分配，用过的自动跳过。把下方 7 位数字发给对方，对方在另一台设备输入即可联机。');
       var codeBox = makeEl('div', 'code-box', pendingCode);
       modalBody.appendChild(codeBox);
