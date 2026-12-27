@@ -505,25 +505,26 @@
       if (drawerLevel === 'root') {
         setText(drawerHead, '菜单');
         addDrawerItem('介绍', function () { openPage('intro'); }, '↗');
-        addDrawerItem('国际象棋', function () { openPage('chess'); }, '↗');
-        addDrawerItem('围棋', function () { openPage('go'); }, '↗');
-        addDrawerItem('五子棋', function () { openPage('gomoku'); }, '↗');
+        addDrawerItem('国际象棋', function () { drawerGame = 'chess'; drawerLevel = 'chess'; renderDrawer(); }, '›');
+        addDrawerItem('围棋', function () { drawerGame = 'go'; drawerLevel = 'go'; renderDrawer(); }, '›');
+        addDrawerItem('五子棋', function () { drawerGame = 'gomoku'; drawerLevel = 'gomoku'; renderDrawer(); }, '›');
         addDrawerItem('网页导航', function () { openPage('nav'); }, '↗');
         if (!viewChess.hidden && STRATS[R.kind]) {
-          addDrawerItem(KIND_LABEL[R.kind] + ' · 选择模式', function () { drawerLevel = R.kind; renderDrawer(); }, '›');
+          addDrawerItem(KIND_LABEL[R.kind] + ' · 选择模式', function () { drawerGame = R.kind; drawerLevel = R.kind; renderDrawer(); }, '›');
         }
       } else if (drawerLevel === 'chess' || drawerLevel === 'go' || drawerLevel === 'gomoku') {
         var kind = drawerLevel;
         setText(drawerHead, KIND_LABEL[kind]);
         addDrawerItem('‹ 返回', function () { drawerLevel = 'root'; renderDrawer(); });
-        addDrawerItem('人机对战', function () { closeDrawer(); setKind(kind); openDifficultyModal(); }, '›');
-        addDrawerItem('自己与自己下棋（单人模式）', function () { closeDrawer(); setKind(kind); startChess('self', KIND_LABEL[kind] + ' · 双人同屏'); }, '›');
+        addDrawerItem('人机对战', function () { closeDrawer(); openRouteDifficultyModal(kind); }, '›');
+        addDrawerItem('自己与自己下棋（单人模式）', function () { openPage(kind, { mode: 'self' }); }, '↗');
         addDrawerItem('联机游玩', function () { drawerGame = kind; drawerLevel = 'online'; renderDrawer(); }, '›');
       } else if (drawerLevel === 'online') {
         setText(drawerHead, '联机游玩 · ' + KIND_LABEL[drawerGame]);
         addDrawerItem('‹ 返回', function () { drawerLevel = drawerGame; renderDrawer(); });
-        addDrawerItem('我要邀请别人', function () { closeDrawer(); setKind(drawerGame); openInviteModal(); }, '›');
-        addDrawerItem('输入邀请码', function () { closeDrawer(); setKind(drawerGame); openJoinModal(); }, '›');
+        addDrawerItem('在线匹配', function () { openPage(drawerGame, { mode: 'online', role: 'match' }); }, '↗');
+        addDrawerItem('我要邀请别人', function () { openPage(drawerGame, { mode: 'online', role: 'host' }); }, '↗');
+        addDrawerItem('输入邀请码', function () { openPage(drawerGame, { mode: 'online', role: 'join' }); }, '↗');
       }
     }
     function showIntro() {
@@ -547,23 +548,31 @@
       document.title = '网页导航 · 姚超然';
       window.scrollTo(0, 0);
     }
-    function pageUrl(page) {
+    function pageUrl(page, params) {
       var url = location.pathname + '?page=' + encodeURIComponent(page);
+      if (params) {
+        Object.keys(params).forEach(function (k) {
+          if (params[k] !== '' && params[k] !== null && params[k] !== undefined) {
+            url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+          }
+        });
+      }
       var m = (location.search || '').match(/[?&]codeapi=([^&]+)/);
       if (m) { url += '&codeapi=' + m[1]; }
       return url;
     }
-    function openPage(page) {
+    function openPage(page, params) {
       closeDrawer();
       hideModal();
-      var url = pageUrl(page);
+      var url = pageUrl(page, params);
       var win = null;
       try { win = window.open(url, '_blank'); } catch (err) {}
       if (win) { return; }
-      applyRoute(page);
+      applyRoute(page, params);
       try { history.replaceState(null, '', url); } catch (err) {}
     }
-    function applyRoute(page) {
+    function applyRoute(page, params) {
+      params = params || {};
       if (page === 'nav') { showNav(); return; }
       if (page === 'intro' || !page) { showIntro(); return; }
       if (STRATS[page]) {
@@ -580,7 +589,24 @@
         setText(statusEl, '选择模式后开始');
         showChess();
         renderBoard();
-        openDrawer(page);
+        var mode = params.mode || '';
+        if (mode === 'ai') {
+          closeDrawer();
+          game.difficulty = params.difficulty || 'medium';
+          var diffLabel = { easy: '简单', medium: '中等', hard: '困难' }[game.difficulty] || '中等';
+          startChess('ai', KIND_LABEL[page] + ' · 人机对战 · ' + diffLabel, diffLabel + '难度，你执白先行');
+        } else if (mode === 'self') {
+          closeDrawer();
+          startChess('self', KIND_LABEL[page] + ' · 双人同屏', '同一设备上轮流落子');
+        } else if (mode === 'online') {
+          closeDrawer();
+          var role = params.role || 'host';
+          if (role === 'match') { startOnlineMatch(); }
+          else if (role === 'join') { openJoinModal(); }
+          else { openInviteModal(); }
+        } else {
+          openDrawer(page);
+        }
         return;
       }
       showIntro();
@@ -706,6 +732,7 @@
     var MQTT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
     var MQTT_TOPIC_PREFIX = 'yaochaoran/chess/room/';
     var MQTT_REGISTRY_TOPIC = 'yaochaoran/chess/registry';
+    var MQTT_MATCH_PREFIX = 'yaochaoran/chess/match/';
     var globalUsedCodes = {};
     var registryPromise = null;
     var claimWait = null;
@@ -1065,6 +1092,10 @@
         handleRegistry(msg);
         return;
       }
+      if (topic.indexOf(MQTT_MATCH_PREFIX) === 0) {
+        if (msg && msg.from !== mqttClientId) { handleMatchMessage(topic, msg); }
+        return;
+      }
       if (!msg || msg.from === mqttClientId) { return; }
       if (msg.t === 'mismatch' && joinWaitTimer) {
         setText(noteEl, '棋类不匹配：对方房间是' + (KIND_LABEL[msg.kind] || msg.kind) + '，请切换到相同棋类');
@@ -1123,6 +1154,7 @@
       }
     }
     function closeOnline() {
+      stopOnlineMatch(false);
       if (game.room && game.room.code && mqtt && mqtt.connected) {
         mqttPublish(MQTT_TOPIC_PREFIX + game.room.code, JSON.stringify({
           t: 'bye', from: mqttClientId, kind: R.kind, ts: Date.now()
@@ -1760,6 +1792,13 @@
     });
 
     /* ---------- 三个入口 ---------- */
+    function openRouteDifficultyModal(kind) {
+      openModal('人机对战 · ' + KIND_LABEL[kind], '选择电脑难度后跳转到对应的对局页面。');
+      addModalBtn('简单', function () { openPage(kind, { mode: 'ai', difficulty: 'easy' }); }, true);
+      addModalBtn('中等', function () { openPage(kind, { mode: 'ai', difficulty: 'medium' }); });
+      addModalBtn('困难', function () { openPage(kind, { mode: 'ai', difficulty: 'hard' }); });
+      addModalBtn('取消', hideModal);
+    }
     function openDifficultyModal() {
       if (R.kind !== 'chess') { R.openDifficultyModal(); return; }
       openModal('人机对战', '选择电脑难度后开始下棋，你执白先行。');
@@ -1921,6 +1960,169 @@
       addModalBtn('取消', function () { inviteSeq++; clearJoinWait(); closeOnline(); hideModal(); });
       input.focus();
     }
+
+    /* ---------- 在线匹配：匹配同棋类在线玩家，30 秒无人自动退出 ---------- */
+    var MATCH_WAIT_MS = 30000;
+    var matchState = null;
+    function stopOnlineMatch(showTimeout) {
+      var st = matchState;
+      if (st) {
+        if (st.timer) { clearTimeout(st.timer); }
+        if (st.interval) { clearInterval(st.interval); }
+        if (st.announce) { clearInterval(st.announce); }
+        if (st.offerTimer) { clearTimeout(st.offerTimer); }
+        if (st.active && !st.joined && mqtt && mqtt.connected && st.kind) {
+          mqttPublish(MQTT_MATCH_PREFIX + st.kind, JSON.stringify({
+            t: 'match_cancel', from: mqttClientId, to: st.partner || '', kind: st.kind, ts: Date.now()
+          }));
+        }
+        if (st.quickTimers) { st.quickTimers.forEach(function (id) { clearTimeout(id); }); }
+        matchState = null;
+      }
+      if (showTimeout) {
+        hideModal();
+        closeOnline();
+        showIntro();
+        var kind = R.kind;
+        openModal('匹配超时', '');
+        addNotice('30 秒内未匹配到在线玩家，已自动退出匹配。');
+        addModalBtn('重新匹配', function () {
+          hideModal();
+          setKind(kind);
+          openPage(kind, { mode: 'online', role: 'match' });
+        }, true);
+        addModalBtn('返回介绍页', hideModal);
+      }
+    }
+    function publishMatchSearch(st) {
+      mqttPublish(MQTT_MATCH_PREFIX + st.kind, JSON.stringify({
+        t: 'match_search', from: mqttClientId, kind: st.kind, ts: Date.now()
+      }));
+    }
+    function makeMatchRoomCode() {
+      for (var i = 0; i < 12; i++) {
+        var code = String(1000000 + Math.floor(Math.random() * 8999999));
+        if (!globalUsedCodes[code] && !isCodeUsed(code)) { return code; }
+      }
+      return String(1000000 + Math.floor(Math.random() * 8999999));
+    }
+    function startOnlineMatch() {
+      stopOnlineMatch(false);
+      closeOnline();
+      var kind = R.kind;
+      game.mode = 'menu';
+      game.state = R.newState();
+      game.selected = null;
+      game.legal = [];
+      game.busy = false;
+      game.room = null;
+      game.note = '';
+      setText(titleEl, '在线匹配 · ' + KIND_LABEL[kind]);
+      setText(statusEl, '正在匹配在线玩家…');
+      showChess();
+      renderBoard();
+      openModal('在线匹配 · ' + KIND_LABEL[kind], '');
+      var notice = addNotice('正在寻找在线玩家… 30 秒后无人匹配将自动退出');
+      addModalBtn('取消匹配', function () {
+        stopOnlineMatch(false);
+        hideModal();
+        showIntro();
+      });
+      var st = {
+        active: true, kind: kind, partner: null, room: null, joined: false,
+        timer: null, interval: null, announce: null, offerTimer: null, notice: notice
+      };
+      matchState = st;
+      var deadline = Date.now() + MATCH_WAIT_MS;
+      st.interval = setInterval(function () {
+        if (matchState !== st || !st.active) { return; }
+        var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        setText(notice, '正在寻找在线玩家… 剩余 ' + left + ' 秒');
+      }, 1000);
+      st.timer = setTimeout(function () {
+        if (matchState === st && st.active && !st.joined) { stopOnlineMatch(true); }
+      }, MATCH_WAIT_MS);
+      mqttConnect().then(function () {
+        if (matchState !== st || !st.active) { return; }
+        mqttSubscribe(MQTT_MATCH_PREFIX + kind);
+        publishMatchSearch(st);
+        st.quickTimers = [
+          setTimeout(function () { if (matchState === st && st.active && !st.partner) { publishMatchSearch(st); } }, 600),
+          setTimeout(function () { if (matchState === st && st.active && !st.partner) { publishMatchSearch(st); } }, 1800)
+        ];
+        st.announce = setInterval(function () {
+          if (matchState === st && st.active && !st.partner) { publishMatchSearch(st); }
+        }, 5000);
+      }, function () {
+        if (matchState !== st || !st.active) { return; }
+        setText(notice, '在线服务暂不可用，无法匹配');
+        setTimeout(function () {
+          if (matchState === st && st.active && !st.joined) { stopOnlineMatch(true); }
+        }, 1600);
+      });
+    }
+    function handleMatchMessage(topic, msg) {
+      var st = matchState;
+      if (!st || !st.active || topic !== MQTT_MATCH_PREFIX + st.kind) { return; }
+      if (msg.t === 'match_search' && !st.partner && mqttClientId < msg.from) {
+        var code = makeMatchRoomCode();
+        st.partner = msg.from;
+        st.room = code;
+        setText(st.notice, '已找到在线玩家，正在建立对局…');
+        mqttPublish(topic, JSON.stringify({
+          t: 'match_offer', from: mqttClientId, to: msg.from, kind: st.kind, code: code, ts: Date.now()
+        }));
+        st.offerTimer = setTimeout(function () {
+          if (matchState === st && st.active && !st.joined) {
+            st.partner = null;
+            st.room = null;
+            setText(st.notice, '正在寻找在线玩家…');
+            publishMatchSearch(st);
+          }
+        }, 6000);
+      } else if (msg.t === 'match_offer' && msg.to === mqttClientId && msg.code) {
+        st.partner = msg.from;
+        st.room = msg.code;
+        st.joined = true;
+        setText(st.notice, '匹配成功，正在进入对局…');
+        mqttPublish(topic, JSON.stringify({
+          t: 'match_accept', from: mqttClientId, to: msg.from, kind: st.kind, code: msg.code, ts: Date.now()
+        }));
+        finishMatchAsGuest(msg.code);
+      } else if (msg.t === 'match_accept' && msg.to === mqttClientId && st.room && msg.code === st.room) {
+        st.joined = true;
+        finishMatchAsHost(st.room);
+      } else if (msg.t === 'match_cancel' && msg.from === st.partner && !st.joined) {
+        st.partner = null;
+        st.room = null;
+        setText(st.notice, '对方已取消匹配，继续寻找…');
+        publishMatchSearch(st);
+      }
+    }
+    function finishMatchAsHost(code) {
+      stopOnlineMatch(false);
+      hideModal();
+      startOnlineAsHost(code, true);
+      game.note = '匹配成功，你执白先行。';
+      setText(statusEl, '匹配成功 · 你执白先行');
+      renderBoard();
+    }
+    function finishMatchAsGuest(code) {
+      stopOnlineMatch(false);
+      var topic = MQTT_TOPIC_PREFIX + code;
+      mqttSubscribe(topic);
+      var seq = ++inviteSeq;
+      clearJoinWait();
+      joinWaitSeq = seq;
+      joinWaitTimer = setTimeout(function () {
+        if (inviteSeq !== joinWaitSeq || game.mode === 'online') { return; }
+        setText(noteEl, '匹配连接超时，请稍后重试');
+      }, 15000);
+      mqttPublish(topic, JSON.stringify({ t: 'hello', from: mqttClientId, kind: R.kind, ts: Date.now() }));
+      hideModal();
+      showChess();
+    }
+
     if (channel) {
       channel.onmessage = function (e) {
         var msg = e.data;
@@ -2568,9 +2770,16 @@
     renderNavTabs();
     renderNavGroups();
 
-    var routeMatch = (location.search || '').match(/[?&]page=([^&]+)/);
-    applyRoute(routeMatch ? decodeURIComponent(routeMatch[1]) : '');
+    var routeParams = {};
+    (location.search || '').replace(/^\?/, '').split('&').forEach(function (pair) {
+      if (!pair) { return; }
+      var idx = pair.indexOf('=');
+      var k = decodeURIComponent(idx < 0 ? pair : pair.slice(0, idx));
+      var v = decodeURIComponent(idx < 0 ? '' : pair.slice(idx + 1).replace(/\+/g, ' '));
+      routeParams[k] = v;
+    });
     renderDrawer();
+    applyRoute(routeParams.page || '', routeParams);
   })();
   </script>
 </body>
