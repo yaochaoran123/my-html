@@ -364,6 +364,93 @@
     .nav-link__url { font-size: 11px; color: #bdbdbd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .nav-link:hover .nav-link__url, .nav-link:focus-visible .nav-link__url { color: #444; }
     .nav-empty { padding: 24px; text-align: center; background: rgba(32, 32, 32, 0.88); border: 1px solid #888; font-size: 14px; }
+
+    /* 画图视图 */
+    .paint-view {
+      position: relative; z-index: 1; min-height: 100svh;
+      padding: 72px clamp(12px, 2vw, 24px) 24px clamp(64px, 7vw, 100px);
+      display: flex; flex-direction: column; gap: 12px;
+      max-width: 1440px;
+    }
+    .paint-view[hidden] { display: none; }
+    .paint-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .paint-title { margin: 0; font-family: var(--serif); font-size: 22px; letter-spacing: 0.12em; }
+    .paint-sub { margin: 0; font-size: 12px; color: var(--ink-faint); letter-spacing: 0.06em; }
+    .paint-main { display: flex; gap: 12px; flex: 1; min-height: 0; align-items: stretch; }
+    .paint-panel {
+      width: 276px; flex: none; max-height: calc(100svh - 170px); overflow-y: auto;
+      background: rgba(34, 34, 34, 0.94); border: 1px solid #777; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .paint-group { border-bottom: 1px solid #555; padding-bottom: 10px; }
+    .paint-group:last-child { border-bottom: 0; padding-bottom: 0; }
+    .paint-group__title {
+      margin: 0 0 8px; font-size: 12px; letter-spacing: 0.16em; color: #d0d0d0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .paint-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .paint-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .paint-tool {
+      min-height: 34px; padding: 6px 4px; border: 1px solid #777; border-radius: 0;
+      background: #262626; color: #f2f2f2; font-family: var(--sans); font-size: 12px;
+      letter-spacing: 0.04em; cursor: pointer;
+    }
+    .paint-tool:hover { background: #454545; }
+    .paint-tool.is-active { background: #e8e8e8; color: #171717; border-color: #e8e8e8; }
+    .paint-btn {
+      min-height: 34px; padding: 6px 10px; border: 1px solid #888; border-radius: 0;
+      background: transparent; color: #f2f2f2; font-family: var(--sans); font-size: 12px;
+      cursor: pointer; letter-spacing: 0.04em;
+    }
+    .paint-btn:hover { background: #e8e8e8; color: #171717; }
+    .paint-btn--solid { background: #e8e8e8; color: #171717; }
+    .paint-btn--solid:hover { background: #c8c8c8; }
+    .paint-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .paint-row label { font-size: 12px; color: #d0d0d0; }
+    .paint-input {
+      min-height: 32px; padding: 4px 6px; border: 1px solid #888; border-radius: 0;
+      background: #1f1f1f; color: #f2f2f2; font-size: 12px; font-family: var(--sans);
+    }
+    .paint-input--num { width: 74px; text-align: center; }
+    .paint-color { width: 40px; height: 30px; padding: 2px; border: 1px solid #888; border-radius: 0; background: #1f1f1f; cursor: pointer; }
+    .paint-swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
+    .paint-swatch { height: 20px; border: 1px solid #999; border-radius: 0; padding: 0; cursor: pointer; }
+    .paint-swatch:hover { outline: 1px solid #fff; }
+    .paint-range { flex: 1; min-width: 80px; accent-color: #e8e8e8; }
+    .paint-val { min-width: 32px; text-align: right; font-size: 12px; color: #eee; }
+    .paint-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e8e8e8; cursor: pointer; }
+    .paint-select {
+      min-height: 32px; padding: 4px 6px; border: 1px solid #888; border-radius: 0;
+      background: #1f1f1f; color: #f2f2f2; font-size: 12px; flex: 1;
+    }
+    .paint-layers { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; max-height: 168px; overflow-y: auto; }
+    .paint-layer-row { display: flex; gap: 4px; }
+    .paint-layer-row .paint-tool { flex: 1; text-align: left; padding: 6px 8px; }
+    .paint-layer-row .paint-btn { min-width: 42px; padding: 6px 4px; font-size: 11px; }
+    .paint-layer-row.is-active .paint-tool { background: #e8e8e8; color: #171717; border-color: #e8e8e8; }
+    .paint-layer-row.is-hidden .paint-tool { opacity: 0.5; }
+    .paint-workspace {
+      flex: 1; min-width: 0; min-height: 560px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      gap: 10px; padding: 16px; background: rgba(18, 18, 18, 0.78); border: 1px solid #666;
+      overflow: auto;
+    }
+    .paint-stage {
+      position: relative; flex: none; background: #fff;
+      box-shadow: 0 0 0 1px #aaa, 0 12px 36px rgba(0, 0, 0, 0.45);
+      touch-action: none; user-select: none;
+    }
+    .paint-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .paint-overlay { cursor: crosshair; }
+    .paint-status {
+      width: 100%; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12px; color: #cfcfcf; border-top: 1px solid #555; padding-top: 8px;
+    }
+    @media (max-width: 900px) {
+      .paint-main { flex-direction: column; }
+      .paint-panel { width: 100%; max-height: none; }
+      .paint-workspace { min-height: 440px; }
+    }
   </style>
 </head>
 <body data-page-node-id="XZazJYeFksQMc0RZP9AlNQ">
@@ -412,6 +499,109 @@
       <div class="nav-tabs" id="nav-tabs"></div>
       <div class="nav-groups" id="nav-groups"></div>
     </section>
+
+    <section class="paint-view" hidden id="view-paint">
+      <div class="paint-head">
+        <h1 class="paint-title">画图</h1>
+        <p class="paint-sub">自定义画布 · 图层 · 形状 · 渐变填充 · 导出 PNG</p>
+      </div>
+      <div class="paint-main">
+        <div class="paint-panel">
+          <div class="paint-group">
+            <h2 class="paint-group__title">画笔工具</h2>
+            <div class="paint-grid" id="paint-tools"></div>
+            <div class="paint-row" style="margin-top: 8px;">
+              <label for="paint-size">粗细</label>
+              <input class="paint-range" id="paint-size" type="range" min="1" max="80" value="6">
+              <span class="paint-val" id="paint-size-val">6</span>
+            </div>
+          </div>
+
+          <div class="paint-group">
+            <h2 class="paint-group__title">颜色与填充</h2>
+            <div class="paint-row">
+              <label for="paint-color">画笔</label>
+              <input class="paint-color" id="paint-color" type="color" value="#111111">
+              <label for="paint-fill-color">填充</label>
+              <input class="paint-color" id="paint-fill-color" type="color" value="#e8a0a0">
+            </div>
+            <div class="paint-swatches" id="paint-swatches"></div>
+            <div class="paint-row" style="margin-top: 8px;">
+              <label for="paint-fill-mode">填充方式</label>
+              <select class="paint-select" id="paint-fill-mode">
+                <option value="solid">纯色</option>
+                <option value="linear">线性渐变</option>
+                <option value="radial">径向渐变</option>
+              </select>
+            </div>
+            <div class="paint-row" style="margin-top: 8px;">
+              <label for="paint-grad-color">渐变第二色</label>
+              <input class="paint-color" id="paint-grad-color" type="color" value="#4a7fd6">
+              <label for="paint-angle">角度</label>
+              <input class="paint-range" id="paint-angle" type="range" min="0" max="360" value="0">
+              <span class="paint-val" id="paint-angle-val">0°</span>
+            </div>
+            <label class="paint-check" style="margin-top: 8px;">
+              <input type="checkbox" id="paint-fill-shape"> 形状同时填充内部
+            </label>
+          </div>
+
+          <div class="paint-group">
+            <h2 class="paint-group__title">绘制形状</h2>
+            <div class="paint-grid" id="paint-shapes"></div>
+          </div>
+
+          <div class="paint-group">
+            <h2 class="paint-group__title">插入图片</h2>
+            <div class="paint-row">
+              <button class="paint-btn" id="paint-insert-img" type="button">选择图片插入</button>
+              <input id="paint-file" type="file" accept="image/*" hidden>
+            </div>
+          </div>
+
+          <div class="paint-group">
+            <h2 class="paint-group__title">图层 <span id="paint-layer-count">1</span></h2>
+            <div class="paint-layers" id="paint-layers"></div>
+            <div class="paint-grid">
+              <button class="paint-btn" id="paint-layer-add" type="button">新建图层</button>
+              <button class="paint-btn" id="paint-layer-del" type="button">删除图层</button>
+              <button class="paint-btn" id="paint-layer-up" type="button">上移</button>
+              <button class="paint-btn" id="paint-layer-down" type="button">下移</button>
+            </div>
+          </div>
+
+          <div class="paint-group">
+            <h2 class="paint-group__title">画布大小</h2>
+            <div class="paint-row">
+              <label for="paint-w">宽</label>
+              <input class="paint-input paint-input--num" id="paint-w" type="number" min="100" max="4000" value="1200">
+              <label for="paint-h">高</label>
+              <input class="paint-input paint-input--num" id="paint-h" type="number" min="100" max="4000" value="800">
+              <button class="paint-btn" id="paint-resize" type="button">应用</button>
+            </div>
+            <div class="paint-grid--3 paint-grid" style="margin-top: 6px;" id="paint-presets"></div>
+          </div>
+
+          <div class="paint-group">
+            <h2 class="paint-group__title">操作</h2>
+            <div class="paint-grid">
+              <button class="paint-btn" id="paint-undo" type="button">撤销</button>
+              <button class="paint-btn" id="paint-redo" type="button">重做</button>
+              <button class="paint-btn" id="paint-clear" type="button">清空当前层</button>
+              <button class="paint-btn paint-btn--solid" id="paint-export" type="button">导出 PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="paint-workspace" id="paint-workspace">
+          <div class="paint-stage" id="paint-stage"></div>
+          <div class="paint-status">
+            <span id="paint-tip">提示：选择工具后在画布上拖动绘制</span>
+            <span id="paint-coords">1200 × 800</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <button data-page-node-id="7QQF7IZEgNcUgnGvroS5d6" aria-expanded="false" aria-label="打开菜单" class="hamburger" id="menu-btn" type="button">
@@ -443,6 +633,7 @@
     var viewIntro = document.getElementById('view-intro');
     var viewChess = document.getElementById('view-chess');
     var viewNav = document.getElementById('view-nav');
+    var viewPaint = document.getElementById('view-paint');
     var modal = document.getElementById('modal');
     var modalTitle = document.getElementById('modal-title');
     var modalDesc = document.getElementById('modal-desc');
@@ -509,6 +700,7 @@
         addDrawerItem('围棋', function () { drawerGame = 'go'; drawerLevel = 'go'; renderDrawer(); }, '›');
         addDrawerItem('五子棋', function () { drawerGame = 'gomoku'; drawerLevel = 'gomoku'; renderDrawer(); }, '›');
         addDrawerItem('网页导航', function () { openPage('nav'); }, '↗');
+        addDrawerItem('画图', function () { openPage('paint'); }, '↗');
         if (!viewChess.hidden && STRATS[R.kind]) {
           addDrawerItem(KIND_LABEL[R.kind] + ' · 选择模式', function () { drawerGame = R.kind; drawerLevel = R.kind; renderDrawer(); }, '›');
         }
@@ -530,6 +722,7 @@
     function showIntro() {
       viewChess.hidden = true;
       viewNav.hidden = true;
+      viewPaint.hidden = true;
       viewIntro.hidden = false;
       document.title = '姚超然 · 个人主页';
       window.scrollTo(0, 0);
@@ -537,6 +730,7 @@
     function showChess() {
       viewIntro.hidden = true;
       viewNav.hidden = true;
+      viewPaint.hidden = true;
       viewChess.hidden = false;
       document.title = R.label + ' · 姚超然';
       window.scrollTo(0, 0);
@@ -544,8 +738,18 @@
     function showNav() {
       viewIntro.hidden = true;
       viewChess.hidden = true;
+      viewPaint.hidden = true;
       viewNav.hidden = false;
       document.title = '网页导航 · 姚超然';
+      window.scrollTo(0, 0);
+    }
+    function showPaint() {
+      viewIntro.hidden = true;
+      viewChess.hidden = true;
+      viewNav.hidden = true;
+      viewPaint.hidden = false;
+      document.title = '画图 · 姚超然';
+      if (window.paintInit) { window.paintInit(); }
       window.scrollTo(0, 0);
     }
     function pageUrl(page, params) {
@@ -574,6 +778,7 @@
     function applyRoute(page, params) {
       params = params || {};
       if (page === 'nav') { showNav(); return; }
+      if (page === 'paint') { showPaint(); return; }
       if (page === 'intro' || !page) { showIntro(); return; }
       if (STRATS[page]) {
         setKind(page);
@@ -2769,6 +2974,621 @@
     });
     renderNavTabs();
     renderNavGroups();
+
+    /* ---------- 画图：工具、图层、形状、渐变填充、PNG 导出 ---------- */
+    var PAINT_TOOLS = [
+      ['pencil', '铅笔'], ['highlighter', '荧光笔'], ['brush', '刷子'],
+      ['eraser', '橡皮'], ['bucket', '填充'], ['gradient', '渐变填充']
+    ];
+    var PAINT_SHAPES = [
+      ['circle', '圆形'], ['square', '正方形'], ['rect', '长方形'],
+      ['star', '五角星'], ['curve', '诺贝尔曲线'], ['polygon', '多边形']
+    ];
+    var PAINT_TIPS = {
+      pencil: '铅笔：拖动绘制清晰线条',
+      highlighter: '荧光笔：半透明叠加高亮',
+      brush: '刷子：柔和边缘笔触',
+      eraser: '橡皮：擦除当前图层内容',
+      bucket: '填充：点击封闭区域，按当前填充方式上色',
+      gradient: '渐变填充：用所选渐变色铺满当前图层',
+      circle: '圆形：拖动确定外接框，按住 Shift 画正圆',
+      square: '正方形：拖动确定边长',
+      rect: '长方形：拖动确定矩形',
+      star: '五角星：拖动确定大小',
+      curve: '诺贝尔曲线：拖动绘制平滑曲线',
+      polygon: '多边形：逐点点击添加顶点，双击或点首点 / 按回车闭合'
+    };
+    var SWATCH_COLORS = ['#111111', '#ffffff', '#888888', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#00acc1', '#1e88e5', '#5e35b1', '#ec407a', '#8d6e63'];
+    var P = {
+      w: 1200, h: 800, layers: [], active: 0, layerSeq: 0,
+      tool: 'pencil', color: '#111111', fillColor: '#e8a0a0', gradColor: '#4a7fd6',
+      fillMode: 'solid', fillShape: false, gradAngle: 0, size: 6,
+      drawing: false, lastPt: null, startPt: null, points: [], polyPoints: [],
+      history: [], historyIdx: -1, version: 0, initialized: false
+    };
+    var paintStage = document.getElementById('paint-stage');
+    var paintWorkspace = document.getElementById('paint-workspace');
+    var paintOverlay = null;
+    var paintTip = document.getElementById('paint-tip');
+    var paintCoords = document.getElementById('paint-coords');
+
+    function hexToRgba(hex, alpha) {
+      var m = /^#?([0-9a-f]{6})$/i.exec(hex || '#000000');
+      var n = m ? parseInt(m[1], 16) : 0;
+      return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+    }
+    function parseHex(hex) {
+      var m = /^#?([0-9a-f]{6})$/i.exec(hex || '#000000');
+      var n = m ? parseInt(m[1], 16) : 0;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function paintMakeFillStyle(ctx, x0, y0, x1, y1) {
+      if (P.fillMode === 'solid') { return P.fillColor; }
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      var half = Math.hypot(x1 - x0, y1 - y0) / 2 || 1;
+      if (P.fillMode === 'radial') {
+        var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, half);
+        g.addColorStop(0, P.fillColor);
+        g.addColorStop(1, P.gradColor);
+        return g;
+      }
+      var a = P.gradAngle * Math.PI / 180;
+      var dx = Math.cos(a) * half, dy = Math.sin(a) * half;
+      var lg = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+      lg.addColorStop(0, P.fillColor);
+      lg.addColorStop(1, P.gradColor);
+      return lg;
+    }
+    function paintNewLayer(name, white) {
+      var c = document.createElement('canvas');
+      c.width = P.w; c.height = P.h;
+      var ctx = c.getContext('2d');
+      if (white) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, P.w, P.h); }
+      var layer = { id: ++P.layerSeq, name: name || ('图层 ' + (P.layers.length + 1)), visible: true, canvas: c, ctx: ctx };
+      P.layers.push(layer);
+      return layer;
+    }
+    function paintFitStage() {
+      if (viewPaint.hidden || !paintWorkspace) { return; }
+      var availW = Math.max(120, paintWorkspace.clientWidth - 36);
+      var availH = Math.max(120, paintWorkspace.clientHeight - 74);
+      var scale = Math.min(1, availW / P.w, availH / P.h);
+      if (scale < 0.12) { scale = 0.12; }
+      paintStage.style.width = Math.round(P.w * scale) + 'px';
+      paintStage.style.height = Math.round(P.h * scale) + 'px';
+    }
+    function paintRenderStage() {
+      clearNode(paintStage);
+      P.layers.forEach(function (l) {
+        var c = l.canvas;
+        c.className = 'paint-layer';
+        c.style.display = l.visible ? 'block' : 'none';
+        paintStage.appendChild(c);
+      });
+      paintOverlay = makeEl('canvas', 'paint-overlay');
+      paintOverlay.width = P.w; paintOverlay.height = P.h;
+      paintStage.appendChild(paintOverlay);
+      paintFitStage();
+      setText(paintCoords, P.w + ' × ' + P.h + ' · ' + P.layers.length + ' 图层');
+    }
+    function paintRenderLayerList() {
+      var box = document.getElementById('paint-layers');
+      clearNode(box);
+      setText(document.getElementById('paint-layer-count'), String(P.layers.length));
+      for (var i = P.layers.length - 1; i >= 0; i--) {
+        (function (idx) {
+          var l = P.layers[idx];
+          var row = makeEl('div', 'paint-layer-row' + (idx === P.active ? ' is-active' : '') + (l.visible ? '' : ' is-hidden'));
+          var nameBtn = makeEl('button', 'paint-tool', l.name);
+          nameBtn.type = 'button';
+          nameBtn.addEventListener('click', function () {
+            P.active = idx;
+            paintRenderLayerList();
+          });
+          var eyeBtn = makeEl('button', 'paint-btn', l.visible ? '显示' : '隐藏');
+          eyeBtn.type = 'button';
+          eyeBtn.addEventListener('click', function () {
+            l.visible = !l.visible;
+            paintRenderStage();
+            paintRenderLayerList();
+          });
+          row.appendChild(nameBtn);
+          row.appendChild(eyeBtn);
+          box.appendChild(row);
+        })(i);
+      }
+    }
+    function paintSnapshot() {
+      return {
+        w: P.w, h: P.h, active: P.active,
+        layers: P.layers.map(function (l) {
+          return { id: l.id, name: l.name, visible: l.visible, src: l.canvas.toDataURL('image/png') };
+        })
+      };
+    }
+    function paintPushHistory() {
+      var snap = paintSnapshot();
+      P.history = P.history.slice(0, P.historyIdx + 1);
+      P.history.push(snap);
+      if (P.history.length > 20) { P.history.shift(); }
+      P.historyIdx = P.history.length - 1;
+    }
+    function paintRestore(index) {
+      var snap = P.history[index];
+      if (!snap) { return; }
+      var ver = ++P.version;
+      var loaded = [];
+      var left = snap.layers.length;
+      function apply() {
+        P.w = snap.w; P.h = snap.h;
+        P.layers = snap.layers.map(function (info, i) {
+          var c = document.createElement('canvas');
+          c.width = P.w; c.height = P.h;
+          var ctx = c.getContext('2d');
+          if (loaded[i]) { ctx.drawImage(loaded[i], 0, 0); }
+          return { id: info.id, name: info.name, visible: info.visible, canvas: c, ctx: ctx };
+        });
+        P.active = Math.max(0, Math.min(snap.active, P.layers.length - 1));
+        P.polyPoints = []; P.points = [];
+        paintRenderStage();
+        paintRenderLayerList();
+        document.getElementById('paint-w').value = P.w;
+        document.getElementById('paint-h').value = P.h;
+      }
+      if (!left) { apply(); return; }
+      snap.layers.forEach(function (info, i) {
+        var img = new Image();
+        img.onload = function () { loaded[i] = img; if (--left === 0 && ver === P.version) { apply(); } };
+        img.onerror = function () { if (--left === 0 && ver === P.version) { apply(); } };
+        img.src = info.src;
+      });
+    }
+    function paintBrushStamp(ctx, x, y, color, size) {
+      var r = Math.max(1, size / 2);
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, hexToRgba(color, 0.95));
+      g.addColorStop(0.55, hexToRgba(color, 0.55));
+      g.addColorStop(1, hexToRgba(color, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    function paintStrokeSeg(ctx, tool, a, b) {
+      ctx.save();
+      ctx.lineCap = tool === 'highlighter' ? 'square' : 'round';
+      ctx.lineJoin = 'round';
+      if (tool === 'brush') {
+        ctx.globalAlpha = 0.32;
+        var dist = Math.hypot(b.x - a.x, b.y - a.y);
+        var step = Math.max(1, P.size / 6);
+        var n = Math.max(1, Math.ceil(dist / step));
+        for (var i = 0; i <= n; i++) {
+          var t = i / n;
+          paintBrushStamp(ctx, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, P.color, P.size);
+        }
+      } else if (tool === 'highlighter') {
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = 0.36;
+        ctx.strokeStyle = P.color;
+        ctx.lineWidth = P.size * 3;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      } else if (tool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = P.size * 2;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      } else {
+        ctx.strokeStyle = P.color;
+        ctx.lineWidth = P.size;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function paintTraceSpline(ctx, pts) {
+      if (pts.length < 2) { return; }
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 2) { ctx.lineTo(pts[1].x, pts[1].y); return; }
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[Math.max(0, i - 1)], p1 = pts[i];
+        var p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        ctx.bezierCurveTo(
+          p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
+          p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6,
+          p2.x, p2.y
+        );
+      }
+    }
+    function paintDrawShape(ctx, tool, a, b, preview) {
+      var x0 = a.x, y0 = a.y, x1 = b.x, y1 = b.y;
+      var minx = Math.min(x0, x1), miny = Math.min(y0, y1);
+      var maxx = Math.max(x0, x1), maxy = Math.max(y0, y1);
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = P.color;
+      ctx.lineWidth = Math.max(1, P.size);
+      if (preview) { ctx.globalAlpha = 0.8; }
+      ctx.beginPath();
+      if (tool === 'circle') {
+        var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        var rx = Math.abs(x1 - x0) / 2, ry = Math.abs(y1 - y0) / 2;
+        if (eShiftKey) { var r = Math.max(rx, ry); rx = r; ry = r; }
+        ctx.ellipse(cx, cy, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2);
+      } else if (tool === 'square') {
+        var side = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        var sx = x1 >= x0 ? x0 : x0 - side;
+        var sy = y1 >= y0 ? y0 : y0 - side;
+        ctx.rect(sx, sy, side, side);
+        minx = Math.min(sx, sx + side); miny = Math.min(sy, sy + side);
+        maxx = Math.max(sx, sx + side); maxy = Math.max(sy, sy + side);
+      } else if (tool === 'rect') {
+        ctx.rect(minx, miny, maxx - minx, maxy - miny);
+      } else if (tool === 'star') {
+        var scx = (x0 + x1) / 2, scy = (y0 + y1) / 2;
+        var outer = Math.max(1, Math.min(Math.abs(x1 - x0), Math.abs(y1 - y0)) / 2);
+        var inner = outer * 0.42;
+        for (var k = 0; k < 10; k++) {
+          var ang = -Math.PI / 2 + k * Math.PI / 5;
+          var rad = k % 2 === 0 ? outer : inner;
+          var px = scx + Math.cos(ang) * rad, py = scy + Math.sin(ang) * rad;
+          if (k === 0) { ctx.moveTo(px, py); } else { ctx.lineTo(px, py); }
+        }
+        ctx.closePath();
+      } else if (tool === 'curve') {
+        paintTraceSpline(ctx, P.points);
+        if (P.fillShape) { ctx.closePath(); }
+      } else if (tool === 'polygon') {
+        if (P.polyPoints.length) {
+          ctx.moveTo(P.polyPoints[0].x, P.polyPoints[0].y);
+          for (var j = 1; j < P.polyPoints.length; j++) { ctx.lineTo(P.polyPoints[j].x, P.polyPoints[j].y); }
+          if (!preview) { ctx.closePath(); }
+        }
+      }
+      if (P.fillShape && tool !== 'curve' && tool !== 'polygon') {
+        ctx.fillStyle = paintMakeFillStyle(ctx, minx, miny, maxx, maxy);
+        ctx.fill();
+      } else if (P.fillShape && tool === 'curve' && P.points.length > 2) {
+        ctx.fillStyle = paintMakeFillStyle(ctx, minx, miny, maxx, maxy);
+        ctx.fill();
+      } else if (P.fillShape && tool === 'polygon' && P.polyPoints.length > 2 && !preview) {
+        ctx.fillStyle = paintMakeFillStyle(ctx, minx, miny, maxx, maxy);
+        ctx.fill();
+      }
+      ctx.stroke();
+      if (preview && tool === 'polygon' && P.polyPoints.length) {
+        ctx.save();
+        ctx.fillStyle = '#e53935';
+        P.polyPoints.forEach(function (pt) {
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, Math.max(3, P.size * 0.6), 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    var eShiftKey = false;
+    function paintClearOverlay() {
+      if (paintOverlay) { paintOverlay.getContext('2d').clearRect(0, 0, P.w, P.h); }
+    }
+    function paintPos(e) {
+      var rect = paintStage.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(P.w, (e.clientX - rect.left) / rect.width * P.w)),
+        y: Math.max(0, Math.min(P.h, (e.clientY - rect.top) / rect.height * P.h))
+      };
+    }
+    function paintFloodFill(sx, sy) {
+      var ctx = P.layers[P.active].ctx;
+      var img = ctx.getImageData(0, 0, P.w, P.h);
+      var d = img.data;
+      var start = (sy * P.w + sx) * 4;
+      var tr = d[start], tg = d[start + 1], tb = d[start + 2], ta = d[start + 3];
+      var tol = 36;
+      var gdata = null, fr = 0, fg = 0, fb = 0;
+      if (P.fillMode === 'solid') {
+        var rgb = parseHex(P.fillColor);
+        fr = rgb[0]; fg = rgb[1]; fb = rgb[2];
+      } else {
+        var gc = document.createElement('canvas');
+        gc.width = P.w; gc.height = P.h;
+        var gctx = gc.getContext('2d');
+        gctx.fillStyle = paintMakeFillStyle(gctx, 0, 0, P.w, P.h);
+        gctx.fillRect(0, 0, P.w, P.h);
+        gdata = gctx.getImageData(0, 0, P.w, P.h).data;
+      }
+      function same(i) {
+        return Math.abs(d[i] - tr) <= tol && Math.abs(d[i + 1] - tg) <= tol &&
+               Math.abs(d[i + 2] - tb) <= tol && Math.abs(d[i + 3] - ta) <= tol;
+      }
+      var visited = new Uint8Array(P.w * P.h);
+      var stack = [sy * P.w + sx];
+      while (stack.length) {
+        var idx = stack.pop();
+        if (visited[idx]) { continue; }
+        visited[idx] = 1;
+        var i = idx * 4;
+        if (!same(i)) { continue; }
+        if (gdata) { d[i] = gdata[i]; d[i + 1] = gdata[i + 1]; d[i + 2] = gdata[i + 2]; d[i + 3] = 255; }
+        else { d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255; }
+        var x = idx % P.w, y = (idx - x) / P.w;
+        if (x > 0) { stack.push(idx - 1); }
+        if (x < P.w - 1) { stack.push(idx + 1); }
+        if (y > 0) { stack.push(idx - P.w); }
+        if (y < P.h - 1) { stack.push(idx + P.w); }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    function paintFinishPolygon() {
+      if (P.polyPoints.length < 3) { P.polyPoints = []; paintClearOverlay(); return; }
+      paintDrawShape(P.layers[P.active].ctx, 'polygon', P.polyPoints[0], P.polyPoints[P.polyPoints.length - 1], false);
+      P.polyPoints = [];
+      paintClearOverlay();
+      paintPushHistory();
+    }
+    function paintSetTool(tool) {
+      if (P.tool === 'polygon' && tool !== 'polygon') { P.polyPoints = []; paintClearOverlay(); }
+      P.tool = tool;
+      document.querySelectorAll('#paint-tools .paint-tool, #paint-shapes .paint-tool').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-tool') === tool);
+      });
+      setText(paintTip, PAINT_TIPS[tool] || '选择工具后在画布上绘制');
+    }
+    function paintInsertImage(file) {
+      if (!file || !/^image\//.test(file.type || '')) { return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var scale = Math.min(1, (P.w * 0.8) / img.width, (P.h * 0.8) / img.height);
+          var dw = Math.max(1, img.width * scale), dh = Math.max(1, img.height * scale);
+          var ctx = P.layers[P.active].ctx;
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.drawImage(img, (P.w - dw) / 2, (P.h - dh) / 2, dw, dh);
+          ctx.restore();
+          paintRenderStage();
+          paintPushHistory();
+          setText(paintTip, '已插入图片：' + file.name);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function paintResize(w, h) {
+      w = Math.max(100, Math.min(4000, parseInt(w, 10) || P.w));
+      h = Math.max(100, Math.min(4000, parseInt(h, 10) || P.h));
+      P.layers.forEach(function (l) {
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(l.canvas, 0, 0);
+        l.canvas = c; l.ctx = c.getContext('2d');
+      });
+      P.w = w; P.h = h;
+      document.getElementById('paint-w').value = w;
+      document.getElementById('paint-h').value = h;
+      paintRenderStage();
+      paintPushHistory();
+      setText(paintTip, '画布已调整为 ' + w + ' × ' + h);
+    }
+    function paintExport() {
+      var out = document.createElement('canvas');
+      out.width = P.w; out.height = P.h;
+      var ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, P.w, P.h);
+      P.layers.forEach(function (l) { if (l.visible) { ctx.drawImage(l.canvas, 0, 0); } });
+      var a = makeEl('a', '');
+      a.download = '姚超然的画-' + new Date().toISOString().slice(0, 10) + '.png';
+      a.href = out.toDataURL('image/png');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setText(paintTip, '已导出 PNG 图片');
+    }
+    function initPaint() {
+      if (P.initialized) { paintFitStage(); return; }
+      P.initialized = true;
+      var toolsBox = document.getElementById('paint-tools');
+      var shapesBox = document.getElementById('paint-shapes');
+      PAINT_TOOLS.concat(PAINT_SHAPES).forEach(function (item) {
+        var b = makeEl('button', 'paint-tool', item[1]);
+        b.type = 'button';
+        b.setAttribute('data-tool', item[0]);
+        b.addEventListener('click', function () { paintSetTool(item[0]); });
+        var isShape = PAINT_SHAPES.some(function (s) { return s[0] === item[0]; });
+        (isShape ? shapesBox : toolsBox).appendChild(b);
+      });
+      var swatches = document.getElementById('paint-swatches');
+      SWATCH_COLORS.forEach(function (c) {
+        var b = makeEl('button', 'paint-swatch');
+        b.type = 'button';
+        b.style.background = c;
+        b.title = c;
+        b.addEventListener('click', function () {
+          P.color = c;
+          document.getElementById('paint-color').value = c;
+          paintSetTool(P.tool);
+        });
+        swatches.appendChild(b);
+      });
+      var presets = [['800×600', 800, 600], ['1200×800', 1200, 800], ['1920×1080', 1920, 1080], ['正方形', 1000, 1000], ['竖版', 800, 1200], ['高清', 2400, 1600]];
+      var presetBox = document.getElementById('paint-presets');
+      presets.forEach(function (pr) {
+        var b = makeEl('button', 'paint-btn', pr[0]);
+        b.type = 'button';
+        b.addEventListener('click', function () { paintResize(pr[1], pr[2]); });
+        presetBox.appendChild(b);
+      });
+      paintSetTool('pencil');
+
+      document.getElementById('paint-color').addEventListener('input', function (e) { P.color = e.target.value; });
+      document.getElementById('paint-fill-color').addEventListener('input', function (e) { P.fillColor = e.target.value; });
+      document.getElementById('paint-grad-color').addEventListener('input', function (e) { P.gradColor = e.target.value; });
+      document.getElementById('paint-fill-mode').addEventListener('change', function (e) { P.fillMode = e.target.value; });
+      document.getElementById('paint-fill-shape').addEventListener('change', function (e) { P.fillShape = e.target.checked; });
+      document.getElementById('paint-angle').addEventListener('input', function (e) {
+        P.gradAngle = parseInt(e.target.value, 10) || 0;
+        setText(document.getElementById('paint-angle-val'), P.gradAngle + '°');
+      });
+      document.getElementById('paint-size').addEventListener('input', function (e) {
+        P.size = parseInt(e.target.value, 10) || 1;
+        setText(document.getElementById('paint-size-val'), String(P.size));
+      });
+      document.getElementById('paint-resize').addEventListener('click', function () {
+        paintResize(document.getElementById('paint-w').value, document.getElementById('paint-h').value);
+      });
+      document.getElementById('paint-insert-img').addEventListener('click', function () {
+        document.getElementById('paint-file').click();
+      });
+      document.getElementById('paint-file').addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) { paintInsertImage(e.target.files[0]); }
+        e.target.value = '';
+      });
+      paintWorkspace.addEventListener('dragover', function (e) { e.preventDefault(); });
+      paintWorkspace.addEventListener('drop', function (e) {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          paintInsertImage(e.dataTransfer.files[0]);
+        }
+      });
+      document.getElementById('paint-layer-add').addEventListener('click', function () {
+        paintNewLayer();
+        P.active = P.layers.length - 1;
+        paintRenderStage(); paintRenderLayerList(); paintPushHistory();
+      });
+      document.getElementById('paint-layer-del').addEventListener('click', function () {
+        if (P.layers.length <= 1) { P.layers[0].ctx.clearRect(0, 0, P.w, P.h); }
+        else { P.layers.splice(P.active, 1); P.active = Math.max(0, Math.min(P.active, P.layers.length - 1)); }
+        paintRenderStage(); paintRenderLayerList(); paintPushHistory();
+      });
+      function moveLayer(dir) {
+        var j = P.active + dir;
+        if (j < 0 || j >= P.layers.length) { return; }
+        var t = P.layers[P.active]; P.layers[P.active] = P.layers[j]; P.layers[j] = t;
+        P.active = j;
+        paintRenderStage(); paintRenderLayerList(); paintPushHistory();
+      }
+      document.getElementById('paint-layer-up').addEventListener('click', function () { moveLayer(1); });
+      document.getElementById('paint-layer-down').addEventListener('click', function () { moveLayer(-1); });
+      document.getElementById('paint-undo').addEventListener('click', function () {
+        if (P.historyIdx > 0) { P.historyIdx--; paintRestore(P.historyIdx); }
+      });
+      document.getElementById('paint-redo').addEventListener('click', function () {
+        if (P.historyIdx < P.history.length - 1) { P.historyIdx++; paintRestore(P.historyIdx); }
+      });
+      document.getElementById('paint-clear').addEventListener('click', function () {
+        P.layers[P.active].ctx.clearRect(0, 0, P.w, P.h);
+        paintRenderStage(); paintPushHistory();
+      });
+      document.getElementById('paint-export').addEventListener('click', paintExport);
+
+      paintStage.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) { return; }
+        var pt = paintPos(e);
+        eShiftKey = e.shiftKey;
+        var t = P.tool;
+        if (t === 'polygon') {
+          if (P.polyPoints.length >= 3) {
+            var first = P.polyPoints[0];
+            var near = Math.hypot(pt.x - first.x, pt.y - first.y) < Math.max(10, 14 * P.w / paintStage.clientWidth);
+            if (e.detail >= 2 || near) { paintFinishPolygon(); return; }
+          }
+          P.polyPoints.push(pt);
+          paintClearOverlay();
+          paintDrawShape(paintOverlay.getContext('2d'), 'polygon', pt, pt, true);
+          return;
+        }
+        if (t === 'bucket') {
+          paintFloodFill(Math.max(0, Math.min(P.w - 1, Math.floor(pt.x))), Math.max(0, Math.min(P.h - 1, Math.floor(pt.y))));
+          paintRenderStage(); paintPushHistory();
+          return;
+        }
+        if (t === 'gradient') {
+          var ctx = P.layers[P.active].ctx;
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+          ctx.fillStyle = paintMakeFillStyle(ctx, 0, 0, P.w, P.h);
+          ctx.fillRect(0, 0, P.w, P.h);
+          ctx.restore();
+          paintRenderStage(); paintPushHistory();
+          return;
+        }
+        P.drawing = true;
+        P.startPt = pt;
+        P.lastPt = pt;
+        P.points = [pt];
+        try { paintStage.setPointerCapture(e.pointerId); } catch (err) {}
+        if (['pencil', 'highlighter', 'brush', 'eraser'].indexOf(t) >= 0) {
+          paintStrokeSeg(P.layers[P.active].ctx, t, pt, pt);
+        }
+      });
+      paintStage.addEventListener('pointermove', function (e) {
+        eShiftKey = e.shiftKey;
+        var pt = paintPos(e);
+        setText(paintCoords, Math.round(pt.x) + ', ' + Math.round(pt.y) + ' · ' + P.w + ' × ' + P.h);
+        if (!P.drawing) { return; }
+        var t = P.tool;
+        if (['pencil', 'highlighter', 'brush', 'eraser'].indexOf(t) >= 0) {
+          paintStrokeSeg(P.layers[P.active].ctx, t, P.lastPt, pt);
+          P.lastPt = pt;
+        } else if (t === 'curve') {
+          var last = P.points[P.points.length - 1];
+          if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 4) { P.points.push(pt); }
+          paintClearOverlay();
+          paintDrawShape(paintOverlay.getContext('2d'), 'curve', P.startPt, pt, true);
+        } else if (['circle', 'square', 'rect', 'star'].indexOf(t) >= 0) {
+          paintClearOverlay();
+          paintDrawShape(paintOverlay.getContext('2d'), t, P.startPt, pt, true);
+        }
+      });
+      function endStroke(e) {
+        if (!P.drawing) { return; }
+        P.drawing = false;
+        var t = P.tool;
+        var pt = e ? paintPos(e) : P.lastPt;
+        if (['pencil', 'highlighter', 'brush', 'eraser'].indexOf(t) >= 0) {
+          paintPushHistory();
+        } else if (t === 'curve') {
+          paintDrawShape(P.layers[P.active].ctx, 'curve', P.startPt, pt, false);
+          P.points = [];
+          paintClearOverlay();
+          paintPushHistory();
+        } else if (['circle', 'square', 'rect', 'star'].indexOf(t) >= 0) {
+          paintDrawShape(P.layers[P.active].ctx, t, P.startPt, pt, false);
+          paintClearOverlay();
+          paintPushHistory();
+        }
+        P.lastPt = null;
+      }
+      paintStage.addEventListener('pointerup', endStroke);
+      paintStage.addEventListener('pointercancel', endStroke);
+      document.addEventListener('keydown', function (e) {
+        if (viewPaint.hidden) { return; }
+        var tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') { return; }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) { document.getElementById('paint-redo').click(); }
+          else { document.getElementById('paint-undo').click(); }
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          document.getElementById('paint-redo').click();
+        } else if (e.key === 'Enter' && P.tool === 'polygon' && P.polyPoints.length >= 3) {
+          paintFinishPolygon();
+        } else if (e.key === 'Escape' && P.tool === 'polygon') {
+          P.polyPoints = []; paintClearOverlay();
+        }
+      });
+      window.addEventListener('resize', paintFitStage);
+
+      paintNewLayer('图层 1', true);
+      P.active = 0;
+      paintRenderStage();
+      paintRenderLayerList();
+      paintPushHistory();
+    }
+    window.paintInit = initPaint;
+    initPaint();
 
     var routeParams = {};
     (location.search || '').replace(/^\?/, '').split('&').forEach(function (pair) {
