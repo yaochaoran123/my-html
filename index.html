@@ -513,6 +513,45 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) { hideModal(); } });
 
     /* ---------- 邀请码：7 位数字，从 0000001 开始，用过的跳过 ---------- */
+    /* 部署 Cloudflare Worker 后，把其地址填到 CODE_SERVICE_URL（如 https://xxx.workers.dev），
+       也可在网页「我要邀请别人 → 服务器设置」中填写，或使用 ?codeapi=https://xxx.workers.dev 指定 */
+    var CODE_SERVICE_URL = '';
+    var CODE_API_KEY = 'yc_chess_code_api';
+    var codeAllocatedByServer = false;
+    function getCodeServiceUrl() {
+      try {
+        var m = (location.search || '').match(/[?&]codeapi=([^&]+)/);
+        if (m) { return decodeURIComponent(m[1]).replace(/\/+$/, ''); }
+        var saved = localStorage.getItem(CODE_API_KEY);
+        if (saved) { return saved.replace(/\/+$/, ''); }
+      } catch (err) {}
+      return (CODE_SERVICE_URL || '').replace(/\/+$/, '');
+    }
+    function acquireCodeFromServer(base) {
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (!settled) { settled = true; reject(new Error('code service timeout')); }
+        }, 6000);
+        fetch(base + '/next?client=' + encodeURIComponent(mqttClientId), { cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) { throw new Error('http ' + r.status); }
+            return r.json();
+          })
+          .then(function (d) {
+            if (settled) { return; }
+            settled = true;
+            clearTimeout(timer);
+            if (!d || !/^\d{7}$/.test(String(d.code || ''))) { throw new Error('bad code'); }
+            markCodeUsed(String(d.code));
+            globalUsedCodes[String(d.code)] = true;
+            resolve(String(d.code));
+          })
+          .catch(function (err) {
+            if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+          });
+      });
+    }
     var USED_KEY = 'yc_chess_used_codes';
     var ROOM_PREFIX = 'yc_chess_room_';
     function padCode(n) {
@@ -709,6 +748,19 @@
       return registryPromise;
     }
     function acquireGlobalCode() {
+      var base = getCodeServiceUrl();
+      codeAllocatedByServer = false;
+      if (base) {
+        return acquireCodeFromServer(base).then(function (code) {
+          codeAllocatedByServer = true;
+          return code;
+        }, function () {
+          return acquireGlobalCodeLocal();
+        });
+      }
+      return acquireGlobalCodeLocal();
+    }
+    function acquireGlobalCodeLocal() {
       return ensureCodeRegistry().then(function () {
         return new Promise(function (resolve, reject) {
           var n = 1;
@@ -1487,7 +1539,9 @@
     function openInviteModal() {
       var seq = ++inviteSeq;
       var pendingCode = '';
-      openModal('我要邀请别人', '邀请码按 0000001 起顺序分配，并同步登记到服务器：一旦分配，所有设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。');
+      openModal('我要邀请别人', getCodeServiceUrl()
+        ? '邀请码由服务器按 0000001 起顺序分配并永久登记：一旦分配，所有设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。'
+        : '邀请码按 0000001 起顺序分配，并向所有在线设备广播登记：一旦分配，在线设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。');
       var codeBox = makeEl('div', 'code-box', '正在向服务器申请邀请码…');
       modalBody.appendChild(codeBox);
       var notice = addNotice('正在连接联机服务…');
@@ -1508,12 +1562,15 @@
         else { setText(notice, '邀请码尚未就绪，请稍候'); modal.hidden = false; }
       }, true);
       addModalBtn('取消', function () { inviteSeq++; closeOnline(); hideModal(); });
+      addModalBtn('服务器设置', function () { inviteSeq++; openCodeServiceModal(); });
       acquireGlobalCode().then(function (code) {
         if (inviteSeq !== seq) { return; }
         pendingCode = code;
         setText(codeBox, code);
         mqttSubscribe(MQTT_TOPIC_PREFIX + code);
-        setText(notice, '已在服务器登记该邀请码，所有设备均不可重复使用；把码发给对方即可开始对局。');
+        setText(notice, codeAllocatedByServer
+          ? '已由服务器全局登记该邀请码，所有设备（含离线设备重连后）均不可重复使用；把码发给对方即可开始对局。'
+          : '已向在线设备广播登记该邀请码，所有在线设备均不可重复使用；把码发给对方即可开始对局。');
         copyBtn.disabled = false;
         copyBtn.style.opacity = '1';
       }, function () {
@@ -1526,6 +1583,34 @@
         var room = { code: pendingCode, kind: R.kind, joined: false, state: R.newState(), updatedAt: Date.now() };
         saveRoom(room);
       });
+    }
+    function openCodeServiceModal() {
+      var cur = '';
+      try { cur = localStorage.getItem(CODE_API_KEY) || ''; } catch (err) {}
+      openModal('服务器设置', '填入你部署的 Cloudflare Worker 地址（形如 https://xxx.workers.dev），邀请码将由服务器统一发放并永久全局去重。留空则使用在线设备协调模式。');
+      var input = makeEl('input', 'field');
+      input.type = 'url';
+      input.placeholder = 'https://xxx.workers.dev';
+      input.value = cur;
+      input.style.letterSpacing = '0.02em';
+      input.style.textAlign = 'left';
+      input.style.fontSize = '14px';
+      modalBody.appendChild(input);
+      var notice = addNotice(cur ? '当前服务器：' + cur : '尚未配置专用服务器。');
+      addModalBtn('保存并重新申请', function () {
+        var val = (input.value || '').trim().replace(/\/+$/, '');
+        if (val && !/^https?:\/\/.+/i.test(val)) {
+          setText(notice, '请输入完整的地址，以 https:// 开头');
+          return;
+        }
+        try {
+          if (val) { localStorage.setItem(CODE_API_KEY, val); }
+          else { localStorage.removeItem(CODE_API_KEY); }
+        } catch (err) {}
+        openInviteModal();
+      }, true);
+      addModalBtn('返回', function () { openInviteModal(); });
+      input.focus();
     }
     function joinLocalRoom(code) {
       var room = getRoom(code);
