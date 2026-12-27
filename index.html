@@ -561,6 +561,10 @@
     /* ---------- 跨设备联机：公共 MQTT WebSocket 中继（无需后端 / 无需 P2P 打洞） ---------- */
     var MQTT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
     var MQTT_TOPIC_PREFIX = 'yaochaoran/chess/room/';
+    var MQTT_REGISTRY_TOPIC = 'yaochaoran/chess/registry';
+    var globalUsedCodes = {};
+    var registryPromise = null;
+    var claimWait = null;
     var mqttClientId = 'yc_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
     var mqtt = null;
     var joinWaitTimer = null;
@@ -592,7 +596,7 @@
       try { ws = new WebSocket(MQTT_BROKER, 'mqtt'); }
       catch (err) { return Promise.reject(err); }
       ws.binaryType = 'arraybuffer';
-      var obj = { ws: ws, connected: false, pending: null, subs: {}, seq: 1 };
+      var obj = { ws: ws, connected: false, pending: null, subs: {}, wantSubs: {}, seq: 1 };
       mqtt = obj;
       obj.pending = new Promise(function (resolve, reject) {
         var settled = false;
@@ -624,6 +628,9 @@
             clearTimeout(timer);
             obj.connected = true;
             obj.pending = null;
+            Object.keys(obj.wantSubs).forEach(function (t) { mqttSubscribe(t); });
+            mqttSubscribe(MQTT_REGISTRY_TOPIC);
+            setTimeout(function () { registryBroadcast({ t: 'sync', used: getUsedCodes() }); }, 300);
             resolve(obj);
           } else if (type === 0x30) {
             var pos = 1, mult = 1, rem = 0, byte;
@@ -648,18 +655,89 @@
       return obj.pending;
     }
     function mqttSubscribe(topic) {
-      if (!mqtt || !mqtt.connected || mqtt.subs[topic]) { return; }
+      if (!mqtt) { return; }
+      mqtt.wantSubs[topic] = true;
+      if (!mqtt.connected || mqtt.subs[topic]) { return; }
       var pid = mqtt.seq++;
       var payload = [pid >> 8, pid & 255].concat(mqttUtf8(topic), [0]);
       try { mqtt.ws.send(mqttPacket(0x82, payload)); mqtt.subs[topic] = true; } catch (err) {}
     }
-    function mqttPublish(topic, text) {
+    function mqttPublish(topic, text, retain) {
       if (!mqtt || !mqtt.connected) { return false; }
       try {
         var payload = mqttUtf8(topic).concat(Array.from(enc.encode(text)));
-        mqtt.ws.send(mqttPacket(0x30, payload));
+        mqtt.ws.send(mqttPacket(retain ? 0x31 : 0x30, payload));
         return true;
       } catch (err) { return false; }
+    }
+    /* 全局邀请码协调：申请时向所有在线设备广播，任何设备已用即拒绝，通过后向全体登记 */
+    function registryBroadcast(msg) {
+      if (mqtt && mqtt.connected) {
+        mqttPublish(MQTT_REGISTRY_TOPIC, JSON.stringify(Object.assign({ from: mqttClientId }, msg)));
+      }
+    }
+    function handleRegistry(msg) {
+      if (!msg || msg.from === mqttClientId) { return; }
+      if (msg.t === 'sync') {
+        var arr = Array.isArray(msg.used) ? msg.used : [];
+        for (var i = 0; i < arr.length; i++) { globalUsedCodes[arr[i]] = true; }
+        registryBroadcast({ t: 'sync-back', used: getUsedCodes() });
+      } else if (msg.t === 'sync-back' || msg.t === 'registered') {
+        var arr2 = Array.isArray(msg.used) ? msg.used : [];
+        for (var j = 0; j < arr2.length; j++) { globalUsedCodes[arr2[j]] = true; }
+        if (msg.code) { globalUsedCodes[msg.code] = true; }
+      } else if (msg.t === 'claim') {
+        var c = msg.code;
+        if (c && (globalUsedCodes[c] || isCodeUsed(c))) {
+          registryBroadcast({ t: 'taken', code: c });
+        } else if (c && claimWait && claimWait.code === c) {
+          if (claimWait.ts <= (msg.ts || 0)) { registryBroadcast({ t: 'taken', code: c }); }
+          else { claimWait.onTaken(); }
+        }
+      } else if (msg.t === 'taken') {
+        if (msg.code) { globalUsedCodes[msg.code] = true; }
+        if (claimWait && claimWait.code === msg.code) { claimWait.onTaken(); }
+      }
+    }
+    function ensureCodeRegistry() {
+      if (registryPromise) { return registryPromise; }
+      registryPromise = mqttConnect().then(function () {
+        mqttSubscribe(MQTT_REGISTRY_TOPIC);
+        registryBroadcast({ t: 'sync', used: getUsedCodes() });
+        return new Promise(function (resolve) { setTimeout(resolve, 650); });
+      }).catch(function (err) { registryPromise = null; throw err; });
+      return registryPromise;
+    }
+    function acquireGlobalCode() {
+      return ensureCodeRegistry().then(function () {
+        return new Promise(function (resolve, reject) {
+          var n = 1;
+          function attempt() {
+            if (n > 9999999) { reject(new Error('可用邀请码已耗尽')); return; }
+            var code = padCode(n++);
+            if (globalUsedCodes[code] || isCodeUsed(code)) { attempt(); return; }
+            var settled = false;
+            var ts = Date.now();
+            claimWait = { code: code, ts: ts, onTaken: function () {
+              if (settled) { return; }
+              settled = true;
+              claimWait = null;
+              attempt();
+            } };
+            registryBroadcast({ t: 'claim', code: code, ts: ts });
+            setTimeout(function () {
+              if (settled) { return; }
+              settled = true;
+              claimWait = null;
+              if (globalUsedCodes[code] || isCodeUsed(code)) { attempt(); return; }
+              markCodeUsed(code);
+              registryBroadcast({ t: 'registered', code: code });
+              resolve(code);
+            }, 700);
+          }
+          attempt();
+        });
+      });
     }
     function sendOnline(type, state) {
       if (!game.room || !game.room.code) { return; }
@@ -675,6 +753,10 @@
     function dispatchMqtt(topic, body) {
       var msg;
       try { msg = JSON.parse(body); } catch (err) { return; }
+      if (topic === MQTT_REGISTRY_TOPIC) {
+        handleRegistry(msg);
+        return;
+      }
       if (!msg || msg.from === mqttClientId) { return; }
       if (msg.t === 'mismatch' && joinWaitTimer) {
         setText(noteEl, '棋类不匹配：对方房间是' + (KIND_LABEL[msg.kind] || msg.kind) + '，请切换到相同棋类');
@@ -1404,9 +1486,9 @@
     var inviteSeq = 0;
     function openInviteModal() {
       var seq = ++inviteSeq;
-      var pendingCode = nextInviteCode();
-      openModal('我要邀请别人', '邀请码按 0000001 起顺序分配，用过的自动跳过。把下方 7 位数字发给对方，对方在另一台设备输入即可联机。');
-      var codeBox = makeEl('div', 'code-box', pendingCode);
+      var pendingCode = '';
+      openModal('我要邀请别人', '邀请码按 0000001 起顺序分配，并同步登记到服务器：一旦分配，所有设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。');
+      var codeBox = makeEl('div', 'code-box', '正在向服务器申请邀请码…');
       modalBody.appendChild(codeBox);
       var notice = addNotice('正在连接联机服务…');
       var copyBtn = makeEl('button', 'btn', '复制邀请码');
@@ -1414,6 +1496,7 @@
       copyBtn.disabled = true;
       copyBtn.style.opacity = '0.45';
       copyBtn.addEventListener('click', function () {
+        if (!pendingCode) { return; }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(pendingCode).then(function () { setText(copyBtn, '已复制'); }, function () { setText(copyBtn, '请手动复制'); });
         } else { setText(copyBtn, '请手动复制'); }
@@ -1421,17 +1504,22 @@
       modalBody.appendChild(copyBtn);
       addModalBtn('进入房间等待', function () {
         hideModal();
-        startOnlineAsHost(pendingCode, true);
+        if (pendingCode) { startOnlineAsHost(pendingCode, true); }
+        else { setText(notice, '邀请码尚未就绪，请稍候'); modal.hidden = false; }
       }, true);
       addModalBtn('取消', function () { inviteSeq++; closeOnline(); hideModal(); });
-      mqttConnect().then(function () {
+      acquireGlobalCode().then(function (code) {
         if (inviteSeq !== seq) { return; }
-        mqttSubscribe(MQTT_TOPIC_PREFIX + pendingCode);
-        setText(notice, '把邀请码发给对方，对方输入后即可开始跨设备对局。');
+        pendingCode = code;
+        setText(codeBox, code);
+        mqttSubscribe(MQTT_TOPIC_PREFIX + code);
+        setText(notice, '已在服务器登记该邀请码，所有设备均不可重复使用；把码发给对方即可开始对局。');
         copyBtn.disabled = false;
         copyBtn.style.opacity = '1';
       }, function () {
         if (inviteSeq !== seq) { return; }
+        pendingCode = nextInviteCode();
+        setText(codeBox, pendingCode);
         setText(notice, '在线中继暂时不可用；已切换为同浏览器本地模式（同一浏览器的多个标签页可联机）。');
         copyBtn.disabled = false;
         copyBtn.style.opacity = '1';
