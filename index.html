@@ -518,6 +518,7 @@
     var CODE_SERVICE_URL = '';
     var CODE_API_KEY = 'yc_chess_code_api';
     var codeAllocatedByServer = false;
+    var codeAllocatedByRegistry = false;
     function getCodeServiceUrl() {
       try {
         var m = (location.search || '').match(/[?&]codeapi=([^&]+)/);
@@ -610,6 +611,117 @@
     var joinWaitSeq = 0;
     var enc = new TextEncoder();
     var dec = new TextDecoder();
+
+    /* 持久化登记表：公共 MQTT 的 retained 消息，无需 Cloudflare / 无需注册 / 无需后端 */
+    var REGISTRY_BROKER = 'wss://test.mosquitto.org:8081';
+    var REGISTRY_TOPIC_PREFIX = 'yc83k9/chess/code/';
+    var regMqtt = null;
+    var retainedPromise = null;
+    var retainedOwnerWait = null;
+    function retainedConnect() {
+      if (regMqtt && regMqtt.connected) { return Promise.resolve(regMqtt); }
+      if (regMqtt && regMqtt.pending) { return regMqtt.pending; }
+      var ws;
+      try { ws = new WebSocket(REGISTRY_BROKER, 'mqtt'); }
+      catch (err) { return Promise.reject(err); }
+      ws.binaryType = 'arraybuffer';
+      var obj = { ws: ws, connected: false, pending: null, subs: {}, wantSubs: {}, seq: 1 };
+      regMqtt = obj;
+      obj.pending = new Promise(function (resolve, reject) {
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) { return; }
+          settled = true;
+          try { ws.close(); } catch (e) {}
+          if (regMqtt === obj) { regMqtt = null; }
+          reject(new Error('registry timeout'));
+        }, 12000);
+        function fail() {
+          if (settled) { return; }
+          settled = true;
+          clearTimeout(timer);
+          if (regMqtt === obj) { regMqtt = null; }
+          reject(new Error('registry error'));
+        }
+        ws.onopen = function () {
+          var cid = enc.encode(mqttClientId + '_r');
+          var payload = [0, 4].concat(Array.from(enc.encode('MQTT')), [4, 2, 0, 60], [0, cid.length], Array.from(cid));
+          try { ws.send(mqttPacket(0x10, payload)); } catch (e) { fail(); }
+        };
+        ws.onmessage = function (e) {
+          var b = new Uint8Array(e.data);
+          var type = b[0] & 0xf0;
+          if (type === 0x20) {
+            if (b.length > 3 && b[3] !== 0) { fail(); return; }
+            settled = true;
+            clearTimeout(timer);
+            obj.connected = true;
+            obj.pending = null;
+            Object.keys(obj.wantSubs).forEach(function (t) { retainedSubscribe(t); });
+            resolve(obj);
+          } else if (type === 0x30) {
+            var pos = 1, mult = 1, rem = 0, byte;
+            do { byte = b[pos++]; rem += (byte & 127) * mult; mult *= 128; } while (byte & 128 && pos < b.length);
+            if (pos + 2 > b.length) { return; }
+            var tlen = (b[pos] << 8) | b[pos + 1];
+            pos += 2;
+            if (pos + tlen > b.length) { return; }
+            var topic = dec.decode(b.subarray(pos, pos + tlen));
+            pos += tlen;
+            var body = dec.decode(b.subarray(pos, pos + Math.max(0, rem - tlen - 2)));
+            dispatchRetained(topic, body);
+          }
+        };
+        ws.onerror = fail;
+        ws.onclose = function () {
+          obj.connected = false;
+          obj.subs = {};
+          if (!settled) { fail(); }
+        };
+      });
+      return obj.pending;
+    }
+    function retainedSubscribe(topic) {
+      if (!regMqtt) { return; }
+      regMqtt.wantSubs[topic] = true;
+      if (!regMqtt.connected || regMqtt.subs[topic]) { return; }
+      var pid = regMqtt.seq++;
+      var payload = [pid >> 8, pid & 255].concat(mqttUtf8(topic), [0]);
+      try { regMqtt.ws.send(mqttPacket(0x82, payload)); regMqtt.subs[topic] = true; } catch (err) {}
+    }
+    function retainedPublish(topic, text) {
+      if (!regMqtt || !regMqtt.connected) { return false; }
+      try {
+        var payload = mqttUtf8(topic).concat(Array.from(enc.encode(text)));
+        regMqtt.ws.send(mqttPacket(0x31, payload));
+        return true;
+      } catch (err) { return false; }
+    }
+    function dispatchRetained(topic, body) {
+      if (topic.indexOf(REGISTRY_TOPIC_PREFIX) !== 0) { return; }
+      var code = topic.slice(REGISTRY_TOPIC_PREFIX.length);
+      if (!/^\d{7}$/.test(code)) { return; }
+      var msg;
+      try { msg = JSON.parse(body); } catch (err) { return; }
+      if (msg && msg.used) {
+        globalUsedCodes[code] = msg;
+        if (retainedOwnerWait && retainedOwnerWait.code === code) {
+          var w = retainedOwnerWait;
+          retainedOwnerWait = null;
+          w.onOwner(msg.owner === w.owner);
+        }
+      } else {
+        delete globalUsedCodes[code];
+      }
+    }
+    function ensureRetainedRegistry() {
+      if (retainedPromise) { return retainedPromise; }
+      retainedPromise = retainedConnect().then(function () {
+        retainedSubscribe(REGISTRY_TOPIC_PREFIX + '+');
+        return new Promise(function (resolve) { setTimeout(resolve, 1100); });
+      }).catch(function (err) { retainedPromise = null; throw err; });
+      return retainedPromise;
+    }
 
     function mqttLenBytes(len) {
       var out = [];
@@ -750,15 +862,55 @@
     function acquireGlobalCode() {
       var base = getCodeServiceUrl();
       codeAllocatedByServer = false;
+      codeAllocatedByRegistry = false;
       if (base) {
         return acquireCodeFromServer(base).then(function (code) {
           codeAllocatedByServer = true;
           return code;
         }, function () {
-          return acquireGlobalCodeLocal();
+          return acquireGlobalCodeRetained();
         });
       }
-      return acquireGlobalCodeLocal();
+      return acquireGlobalCodeRetained();
+    }
+    function acquireGlobalCodeRetained() {
+      return ensureRetainedRegistry().then(function () {
+        return new Promise(function (resolve, reject) {
+          var n = 1;
+          function attempt() {
+            if (n > 9999999) { reject(new Error('可用邀请码已耗尽')); return; }
+            var code = padCode(n++);
+            if (globalUsedCodes[code] || isCodeUsed(code)) { attempt(); return; }
+            var owner = mqttClientId + ':' + Math.random().toString(36).slice(2, 8);
+            var settled = false;
+            retainedOwnerWait = { code: code, owner: owner, onOwner: function (ok) {
+              if (settled) { return; }
+              settled = true;
+              retainedOwnerWait = null;
+              if (ok) {
+                codeAllocatedByRegistry = true;
+                markCodeUsed(code);
+                resolve(code);
+              } else { attempt(); }
+            } };
+            retainedPublish(REGISTRY_TOPIC_PREFIX + code, JSON.stringify({ used: true, owner: owner, ts: Date.now() }));
+            setTimeout(function () {
+              if (settled) { return; }
+              settled = true;
+              retainedOwnerWait = null;
+              var cur = globalUsedCodes[code];
+              if (cur && cur.owner && cur.owner !== owner) { attempt(); return; }
+              codeAllocatedByRegistry = true;
+              globalUsedCodes[code] = { used: true, owner: owner, ts: Date.now() };
+              markCodeUsed(code);
+              resolve(code);
+            }, 2500);
+          }
+          attempt();
+        });
+      }, function () {
+        return acquireGlobalCodeLocal();
+      });
     }
     function acquireGlobalCodeLocal() {
       return ensureCodeRegistry().then(function () {
@@ -1539,9 +1691,7 @@
     function openInviteModal() {
       var seq = ++inviteSeq;
       var pendingCode = '';
-      openModal('我要邀请别人', getCodeServiceUrl()
-        ? '邀请码由服务器按 0000001 起顺序分配并永久登记：一旦分配，所有设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。'
-        : '邀请码按 0000001 起顺序分配，并向所有在线设备广播登记：一旦分配，在线设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。');
+      openModal('我要邀请别人', '邀请码按 0000001 起顺序分配，并登记到共享的持久化服务器：一旦分配，所有设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。');
       var codeBox = makeEl('div', 'code-box', '正在向服务器申请邀请码…');
       modalBody.appendChild(codeBox);
       var notice = addNotice('正在连接联机服务…');
@@ -1569,8 +1719,10 @@
         setText(codeBox, code);
         mqttSubscribe(MQTT_TOPIC_PREFIX + code);
         setText(notice, codeAllocatedByServer
-          ? '已由服务器全局登记该邀请码，所有设备（含离线设备重连后）均不可重复使用；把码发给对方即可开始对局。'
-          : '已向在线设备广播登记该邀请码，所有在线设备均不可重复使用；把码发给对方即可开始对局。');
+          ? '已由专用服务器全局登记该邀请码，所有设备（含离线设备重连后）均不可重复使用；把码发给对方即可开始对局。'
+          : codeAllocatedByRegistry
+            ? '已写入共享持久化登记表，所有设备（含离线设备重连后）均不可重复使用；把码发给对方即可开始对局。'
+            : '已向在线设备广播登记该邀请码，所有在线设备均不可重复使用；把码发给对方即可开始对局。');
         copyBtn.disabled = false;
         copyBtn.style.opacity = '1';
       }, function () {
