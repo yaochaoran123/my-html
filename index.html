@@ -413,9 +413,6 @@
     }
     .paint-input--num { width: 74px; text-align: center; }
     .paint-color { width: 40px; height: 30px; padding: 2px; border: 1px solid #888; border-radius: 0; background: #1f1f1f; cursor: pointer; }
-    .paint-swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
-    .paint-swatch { height: 20px; border: 1px solid #999; border-radius: 0; padding: 0; cursor: pointer; }
-    .paint-swatch:hover { outline: 1px solid #fff; }
     .paint-range { flex: 1; min-width: 80px; accent-color: #e8e8e8; }
     .paint-val { min-width: 32px; text-align: right; font-size: 12px; color: #eee; }
     .paint-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e8e8e8; cursor: pointer; }
@@ -525,7 +522,6 @@
               <label for="paint-fill-color">填充</label>
               <input class="paint-color" id="paint-fill-color" type="color" value="#e8a0a0">
             </div>
-            <div class="paint-swatches" id="paint-swatches"></div>
             <div class="paint-row" style="margin-top: 8px;">
               <label for="paint-fill-mode">填充方式</label>
               <select class="paint-select" id="paint-fill-mode">
@@ -2977,16 +2973,15 @@
 
     /* ---------- 画图：工具、图层、形状、渐变填充、PNG 导出 ---------- */
     var PAINT_TOOLS = [
-      ['pencil', '铅笔'], ['highlighter', '荧光笔'], ['brush', '刷子'],
+      ['pencil', '铅笔'], ['brush', '刷子'],
       ['eraser', '橡皮'], ['bucket', '填充'], ['gradient', '渐变填充']
     ];
     var PAINT_SHAPES = [
       ['circle', '圆形'], ['square', '正方形'], ['rect', '长方形'],
-      ['star', '五角星'], ['curve', '诺贝尔曲线'], ['polygon', '多边形']
+      ['star', '五角星'], ['polygon', '多边形']
     ];
     var PAINT_TIPS = {
       pencil: '铅笔：拖动绘制清晰线条',
-      highlighter: '荧光笔：半透明叠加高亮',
       brush: '刷子：柔和边缘笔触',
       eraser: '橡皮：擦除当前图层内容',
       bucket: '填充：点击封闭区域，按当前填充方式上色',
@@ -2995,10 +2990,8 @@
       square: '正方形：拖动确定边长',
       rect: '长方形：拖动确定矩形',
       star: '五角星：拖动确定大小',
-      curve: '诺贝尔曲线：拖动绘制平滑曲线',
       polygon: '多边形：逐点点击添加顶点，双击或点首点 / 按回车闭合'
     };
-    var SWATCH_COLORS = ['#111111', '#ffffff', '#888888', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#00acc1', '#1e88e5', '#5e35b1', '#ec407a', '#8d6e63'];
     var P = {
       w: 1200, h: 800, layers: [], active: 0, layerSeq: 0,
       tool: 'pencil', color: '#111111', fillColor: '#e8a0a0', gradColor: '#4a7fd6',
@@ -3156,7 +3149,7 @@
     }
     function paintStrokeSeg(ctx, tool, a, b) {
       ctx.save();
-      ctx.lineCap = tool === 'highlighter' ? 'square' : 'round';
+      ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       if (tool === 'brush') {
         ctx.globalAlpha = 0.32;
@@ -3167,12 +3160,6 @@
           var t = i / n;
           paintBrushStamp(ctx, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, P.color, P.size);
         }
-      } else if (tool === 'highlighter') {
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.globalAlpha = 0.36;
-        ctx.strokeStyle = P.color;
-        ctx.lineWidth = P.size * 3;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       } else if (tool === 'eraser') {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.strokeStyle = '#000000';
@@ -3184,20 +3171,6 @@
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
       ctx.restore();
-    }
-    function paintTraceSpline(ctx, pts) {
-      if (pts.length < 2) { return; }
-      ctx.moveTo(pts[0].x, pts[0].y);
-      if (pts.length === 2) { ctx.lineTo(pts[1].x, pts[1].y); return; }
-      for (var i = 0; i < pts.length - 1; i++) {
-        var p0 = pts[Math.max(0, i - 1)], p1 = pts[i];
-        var p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-        ctx.bezierCurveTo(
-          p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
-          p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6,
-          p2.x, p2.y
-        );
-      }
     }
     function paintDrawShape(ctx, tool, a, b, preview) {
       var x0 = a.x, y0 = a.y, x1 = b.x, y1 = b.y;
@@ -3234,9 +3207,6 @@
           if (k === 0) { ctx.moveTo(px, py); } else { ctx.lineTo(px, py); }
         }
         ctx.closePath();
-      } else if (tool === 'curve') {
-        paintTraceSpline(ctx, P.points);
-        if (P.fillShape) { ctx.closePath(); }
       } else if (tool === 'polygon') {
         if (P.polyPoints.length) {
           ctx.moveTo(P.polyPoints[0].x, P.polyPoints[0].y);
@@ -3244,10 +3214,7 @@
           if (!preview) { ctx.closePath(); }
         }
       }
-      if (P.fillShape && tool !== 'curve' && tool !== 'polygon') {
-        ctx.fillStyle = paintMakeFillStyle(ctx, minx, miny, maxx, maxy);
-        ctx.fill();
-      } else if (P.fillShape && tool === 'curve' && P.points.length > 2) {
+      if (P.fillShape && tool !== 'polygon') {
         ctx.fillStyle = paintMakeFillStyle(ctx, minx, miny, maxx, maxy);
         ctx.fill();
       } else if (P.fillShape && tool === 'polygon' && P.polyPoints.length > 2 && !preview) {
@@ -3398,19 +3365,6 @@
         var isShape = PAINT_SHAPES.some(function (s) { return s[0] === item[0]; });
         (isShape ? shapesBox : toolsBox).appendChild(b);
       });
-      var swatches = document.getElementById('paint-swatches');
-      SWATCH_COLORS.forEach(function (c) {
-        var b = makeEl('button', 'paint-swatch');
-        b.type = 'button';
-        b.style.background = c;
-        b.title = c;
-        b.addEventListener('click', function () {
-          P.color = c;
-          document.getElementById('paint-color').value = c;
-          paintSetTool(P.tool);
-        });
-        swatches.appendChild(b);
-      });
       var presets = [['800×600', 800, 600], ['1200×800', 1200, 800], ['1920×1080', 1920, 1080], ['正方形', 1000, 1000], ['竖版', 800, 1200], ['高清', 2400, 1600]];
       var presetBox = document.getElementById('paint-presets');
       presets.forEach(function (pr) {
@@ -3518,7 +3472,7 @@
         P.lastPt = pt;
         P.points = [pt];
         try { paintStage.setPointerCapture(e.pointerId); } catch (err) {}
-        if (['pencil', 'highlighter', 'brush', 'eraser'].indexOf(t) >= 0) {
+        if (['pencil', 'brush', 'eraser'].indexOf(t) >= 0) {
           paintStrokeSeg(P.layers[P.active].ctx, t, pt, pt);
         }
       });
@@ -3528,14 +3482,9 @@
         setText(paintCoords, Math.round(pt.x) + ', ' + Math.round(pt.y) + ' · ' + P.w + ' × ' + P.h);
         if (!P.drawing) { return; }
         var t = P.tool;
-        if (['pencil', 'highlighter', 'brush', 'eraser'].indexOf(t) >= 0) {
+        if (['pencil', 'brush', 'eraser'].indexOf(t) >= 0) {
           paintStrokeSeg(P.layers[P.active].ctx, t, P.lastPt, pt);
           P.lastPt = pt;
-        } else if (t === 'curve') {
-          var last = P.points[P.points.length - 1];
-          if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 4) { P.points.push(pt); }
-          paintClearOverlay();
-          paintDrawShape(paintOverlay.getContext('2d'), 'curve', P.startPt, pt, true);
         } else if (['circle', 'square', 'rect', 'star'].indexOf(t) >= 0) {
           paintClearOverlay();
           paintDrawShape(paintOverlay.getContext('2d'), t, P.startPt, pt, true);
@@ -3546,12 +3495,7 @@
         P.drawing = false;
         var t = P.tool;
         var pt = e ? paintPos(e) : P.lastPt;
-        if (['pencil', 'highlighter', 'brush', 'eraser'].indexOf(t) >= 0) {
-          paintPushHistory();
-        } else if (t === 'curve') {
-          paintDrawShape(P.layers[P.active].ctx, 'curve', P.startPt, pt, false);
-          P.points = [];
-          paintClearOverlay();
+        if (['pencil', 'brush', 'eraser'].indexOf(t) >= 0) {
           paintPushHistory();
         } else if (['circle', 'square', 'rect', 'star'].indexOf(t) >= 0) {
           paintDrawShape(P.layers[P.active].ctx, t, P.startPt, pt, false);
