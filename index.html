@@ -251,6 +251,7 @@
     }
     .modal__title { margin: 0 0 6px; font-family: var(--serif); font-size: 20px; letter-spacing: 0.08em; }
     .modal__desc { margin: 0 0 20px; font-size: 13px; line-height: 1.7; color: #bcbcbc; }
+    .modal__desc:empty { display: none; }
     .modal__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
     .btn {
       min-height: 44px; padding: 10px 18px; border: 1px solid #bdbdbd; border-radius: 0;
@@ -270,6 +271,7 @@
       letter-spacing: 0.28em; text-align: center; font-family: var(--serif);
     }
     .notice { margin: 12px 0 0; font-size: 13px; color: #e2c4bc; min-height: 20px; line-height: 1.6; }
+    .notice:empty { display: none; }
 
     /* 国际象棋视图 */
     .chess-view {
@@ -324,6 +326,44 @@
     .board-frame--boardgame { padding-right: 0; padding-bottom: 0; }
     .board-frame--boardgame .coords { display: none; }
     .chess__bar .btn { min-height: 40px; }
+
+    /* 网页导航 */
+    .nav-view {
+      position: relative; z-index: 1; min-height: 100svh;
+      padding: clamp(72px, 9vh, 96px) clamp(16px, 4vw, 48px) 56px;
+      max-width: 1120px; margin: 0 auto; color: #f2f2f2;
+    }
+    .nav__head { margin-bottom: 18px; }
+    .nav__title { margin: 0; font-family: var(--serif); font-size: clamp(28px, 5vw, 42px); letter-spacing: 0.14em; font-weight: 400; text-shadow: 0 2px 12px #000; }
+    .nav__sub { margin: 8px 0 0; font-size: 13px; color: #f0f0f0; letter-spacing: 0.04em; text-shadow: 0 1px 8px #000; }
+    .nav-search {
+      width: 100%; min-height: 46px; padding: 10px 14px; box-sizing: border-box;
+      border: 1px solid #9a9a9a; border-radius: 0; background: rgba(32, 32, 32, 0.9);
+      color: #f2f2f2; font-size: 15px; letter-spacing: 0.02em; outline: none;
+    }
+    .nav-search:focus { border-color: #f2f2f2; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+    .nav-tab {
+      min-height: 34px; padding: 6px 12px; border: 1px solid #8c8c8c; border-radius: 0;
+      background: rgba(32, 32, 32, 0.85); color: #e8e8e8; font-size: 13px; cursor: pointer;
+    }
+    .nav-tab:hover, .nav-tab:active, .nav-tab.is-active { background: #e8e8e8; color: #171717; }
+    .nav-group { margin-bottom: 22px; scroll-margin-top: 24px; }
+    .nav-group__title {
+      margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid #e8e8e8;
+      background: rgba(32, 32, 32, 0.86); font-family: var(--serif); font-size: 16px; letter-spacing: 0.1em;
+    }
+    .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+    .nav-link {
+      display: flex; flex-direction: column; gap: 3px; padding: 11px 12px;
+      border: 1px solid #7a7a7a; border-radius: 0; background: rgba(28, 28, 28, 0.88);
+      color: #f2f2f2; text-decoration: none; transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover, .nav-link:focus-visible { background: #e8e8e8; color: #171717; outline: none; }
+    .nav-link__name { font-size: 14px; letter-spacing: 0.04em; }
+    .nav-link__url { font-size: 11px; color: #bdbdbd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-link:hover .nav-link__url, .nav-link:focus-visible .nav-link__url { color: #444; }
+    .nav-empty { padding: 24px; text-align: center; background: rgba(32, 32, 32, 0.88); border: 1px solid #888; font-size: 14px; }
   </style>
 </head>
 <body data-page-node-id="XZazJYeFksQMc0RZP9AlNQ">
@@ -362,6 +402,16 @@
         <div data-page-node-id="slNPPYFRurs3Sw7ztzafdm" class="chess__note" id="chess-note"></div>
       </div>
     </section>
+
+    <section class="nav-view" hidden id="view-nav">
+      <div class="nav__head">
+        <h1 class="nav__title">网页导航</h1>
+        <p class="nav__sub" id="nav-count">100 个常用网址 · 点击即可在新标签页打开</p>
+      </div>
+      <input class="nav-search" id="nav-search" type="search" placeholder="搜索网站名称、分类或网址…" autocomplete="off">
+      <div class="nav-tabs" id="nav-tabs"></div>
+      <div class="nav-groups" id="nav-groups"></div>
+    </section>
   </div>
 
   <button data-page-node-id="7QQF7IZEgNcUgnGvroS5d6" aria-expanded="false" aria-label="打开菜单" class="hamburger" id="menu-btn" type="button">
@@ -392,6 +442,7 @@
     var drawerList = document.getElementById('drawer-list');
     var viewIntro = document.getElementById('view-intro');
     var viewChess = document.getElementById('view-chess');
+    var viewNav = document.getElementById('view-nav');
     var modal = document.getElementById('modal');
     var modalTitle = document.getElementById('modal-title');
     var modalDesc = document.getElementById('modal-desc');
@@ -427,8 +478,8 @@
 
     /* ---------- 抽屉与视图 ---------- */
     var drawerLevel = 'root';
-    function openDrawer() {
-      drawerLevel = 'root';
+    function openDrawer(level) {
+      drawerLevel = level || 'root';
       renderDrawer();
       drawer.classList.add('is-open');
       drawerMask.classList.add('is-open');
@@ -453,10 +504,14 @@
       clearNode(drawerList);
       if (drawerLevel === 'root') {
         setText(drawerHead, '菜单');
-        addDrawerItem('介绍', function () { showIntro(); closeDrawer(); }, '›');
-        addDrawerItem('国际象棋', function () { drawerGame = 'chess'; drawerLevel = 'chess'; renderDrawer(); }, '›');
-        addDrawerItem('围棋', function () { drawerGame = 'go'; drawerLevel = 'go'; renderDrawer(); }, '›');
-        addDrawerItem('五子棋', function () { drawerGame = 'gomoku'; drawerLevel = 'gomoku'; renderDrawer(); }, '›');
+        addDrawerItem('介绍', function () { openPage('intro'); }, '↗');
+        addDrawerItem('国际象棋', function () { openPage('chess'); }, '↗');
+        addDrawerItem('围棋', function () { openPage('go'); }, '↗');
+        addDrawerItem('五子棋', function () { openPage('gomoku'); }, '↗');
+        addDrawerItem('网页导航', function () { openPage('nav'); }, '↗');
+        if (!viewChess.hidden && STRATS[R.kind]) {
+          addDrawerItem(KIND_LABEL[R.kind] + ' · 选择模式', function () { drawerLevel = R.kind; renderDrawer(); }, '›');
+        }
       } else if (drawerLevel === 'chess' || drawerLevel === 'go' || drawerLevel === 'gomoku') {
         var kind = drawerLevel;
         setText(drawerHead, KIND_LABEL[kind]);
@@ -473,13 +528,62 @@
     }
     function showIntro() {
       viewChess.hidden = true;
+      viewNav.hidden = true;
       viewIntro.hidden = false;
       document.title = '姚超然 · 个人主页';
+      window.scrollTo(0, 0);
     }
     function showChess() {
       viewIntro.hidden = true;
+      viewNav.hidden = true;
       viewChess.hidden = false;
       document.title = R.label + ' · 姚超然';
+      window.scrollTo(0, 0);
+    }
+    function showNav() {
+      viewIntro.hidden = true;
+      viewChess.hidden = true;
+      viewNav.hidden = false;
+      document.title = '网页导航 · 姚超然';
+      window.scrollTo(0, 0);
+    }
+    function pageUrl(page) {
+      var url = location.pathname + '?page=' + encodeURIComponent(page);
+      var m = (location.search || '').match(/[?&]codeapi=([^&]+)/);
+      if (m) { url += '&codeapi=' + m[1]; }
+      return url;
+    }
+    function openPage(page) {
+      closeDrawer();
+      hideModal();
+      var url = pageUrl(page);
+      var win = null;
+      try { win = window.open(url, '_blank'); } catch (err) {}
+      if (win) { return; }
+      applyRoute(page);
+      try { history.replaceState(null, '', url); } catch (err) {}
+    }
+    function applyRoute(page) {
+      if (page === 'nav') { showNav(); return; }
+      if (page === 'intro' || !page) { showIntro(); return; }
+      if (STRATS[page]) {
+        setKind(page);
+        closeOnline();
+        game.mode = 'menu';
+        game.state = R.newState();
+        game.selected = null;
+        game.legal = [];
+        game.busy = false;
+        game.room = null;
+        game.note = '';
+        setText(titleEl, KIND_LABEL[page]);
+        setText(statusEl, '选择模式后开始');
+        showChess();
+        renderBoard();
+        openDrawer(page);
+        return;
+      }
+      showIntro();
     }
     menuBtn.addEventListener('click', function () {
       if (drawer.classList.contains('is-open')) { closeDrawer(); } else { openDrawer(); }
@@ -1543,7 +1647,7 @@
     }
     function canPlayerMove() {
       if (R.kind !== 'chess') { return R.canPlayerMove(); }
-      if (game.state.over || game.busy) { return false; }
+      if (game.mode === 'menu' || game.state.over || game.busy) { return false; }
       if (game.mode === 'ai' && game.state.turn !== 'w') { return false; }
       if (game.mode === 'online' && game.state.turn !== game.playerColor) { return false; }
       return true;
@@ -1691,10 +1795,11 @@
     function openInviteModal() {
       var seq = ++inviteSeq;
       var pendingCode = '';
-      openModal('我要邀请别人', '邀请码按 0000001 起顺序分配，并登记到共享的持久化服务器：一旦分配，所有设备都不可再使用。把下方 7 位数字发给对方，对方输入即可联机。');
-      var codeBox = makeEl('div', 'code-box', '正在向服务器申请邀请码…');
+      openModal('我要邀请别人', '');
+      var codeBox = makeEl('div', 'code-box', '正在申请邀请码…');
       modalBody.appendChild(codeBox);
-      var notice = addNotice('正在连接联机服务…');
+      var notice = makeEl('p', 'notice', '');
+      modalBody.appendChild(notice);
       var copyBtn = makeEl('button', 'btn', '复制邀请码');
       copyBtn.type = 'button';
       copyBtn.disabled = true;
@@ -1718,18 +1823,14 @@
         pendingCode = code;
         setText(codeBox, code);
         mqttSubscribe(MQTT_TOPIC_PREFIX + code);
-        setText(notice, codeAllocatedByServer
-          ? '已由专用服务器全局登记该邀请码，所有设备（含离线设备重连后）均不可重复使用；把码发给对方即可开始对局。'
-          : codeAllocatedByRegistry
-            ? '已写入共享持久化登记表，所有设备（含离线设备重连后）均不可重复使用；把码发给对方即可开始对局。'
-            : '已向在线设备广播登记该邀请码，所有在线设备均不可重复使用；把码发给对方即可开始对局。');
+        setText(notice, '');
         copyBtn.disabled = false;
         copyBtn.style.opacity = '1';
       }, function () {
         if (inviteSeq !== seq) { return; }
         pendingCode = nextInviteCode();
         setText(codeBox, pendingCode);
-        setText(notice, '在线中继暂时不可用；已切换为同浏览器本地模式（同一浏览器的多个标签页可联机）。');
+        setText(notice, '在线服务不可用，已切换本地模式');
         copyBtn.disabled = false;
         copyBtn.style.opacity = '1';
         var room = { code: pendingCode, kind: R.kind, joined: false, state: R.newState(), updatedAt: Date.now() };
@@ -2269,7 +2370,7 @@
           }
         },
         canPlayerMove: function () {
-          if (game.state.over || game.busy) { return false; }
+          if (game.mode === 'menu' || game.state.over || game.busy) { return false; }
           if (game.mode === 'ai' && game.state.turn !== 1) { return false; }
           if (game.mode === 'online' && game.state.turn !== (game.playerColor === 'w' ? 1 : 2)) { return false; }
           return true;
@@ -2403,6 +2504,72 @@
       if (bar && kind === 'chess') { clearNode(bar); }
     }
 
+    /* ---------- 网页导航：100 个常用网址，分类展示 ---------- */
+    var NAV_DATA = [{"cat":"搜索引擎","items":[["百度","https://www.baidu.com"],["必应","https://www.bing.com"],["搜狗微信","https://weixin.sogou.com"],["搜狗","https://www.sogou.com"],["360 搜索","https://www.so.com"],["神马搜索","https://m.sm.cn"],["夸克搜索","https://quark.sm.cn"],["百度学术","https://xueshu.baidu.com"],["头条搜索","https://so.toutiao.com"],["百度百科","https://baike.baidu.com"]]},{"cat":"社交社区","items":[["微信","https://weixin.qq.com"],["微博","https://weibo.com"],["知乎","https://www.zhihu.com"],["小红书","https://www.xiaohongshu.com"],["豆瓣","https://www.douban.com"],["QQ","https://im.qq.com"],["百度贴吧","https://tieba.baidu.com"],["虎扑","https://www.hupu.com"],["即刻","https://web.okjike.com"],["简书","https://www.jianshu.com"]]},{"cat":"视频影音","items":[["哔哩哔哩","https://www.bilibili.com"],["抖音","https://www.douyin.com"],["快手","https://www.kuaishou.com"],["腾讯视频","https://v.qq.com"],["爱奇艺","https://www.iqiyi.com"],["优酷","https://www.youku.com"],["芒果 TV","https://www.mgtv.com"],["西瓜视频","https://www.ixigua.com"],["AcFun","https://www.acfun.cn"],["咪咕视频","https://www.miguvideo.com"]]},{"cat":"新闻资讯","items":[["人民网","http://www.people.com.cn"],["新华网","http://www.xinhuanet.com"],["央视新闻","https://news.cctv.com"],["澎湃新闻","https://www.thepaper.cn"],["网易新闻","https://news.163.com"],["腾讯新闻","https://news.qq.com"],["新浪新闻","https://news.sina.com.cn"],["今日头条","https://www.toutiao.com"],["中国新闻网","https://www.chinanews.com.cn"],["环球网","https://www.huanqiu.com"]]},{"cat":"电商购物","items":[["淘宝","https://www.taobao.com"],["天猫","https://www.tmall.com"],["京东","https://www.jd.com"],["拼多多","https://www.pinduoduo.com"],["唯品会","https://www.vip.com"],["闲鱼","https://www.goofish.com"],["苏宁易购","https://www.suning.com"],["得物","https://www.dewu.com"],["1688","https://www.1688.com"],["小米商城","https://www.mi.com"]]},{"cat":"生活出行","items":[["高德地图","https://www.amap.com"],["百度地图","https://map.baidu.com"],["铁路 12306","https://www.12306.cn"],["携程","https://www.ctrip.com"],["去哪儿","https://www.qunar.com"],["飞猪","https://www.fliggy.com"],["美团","https://www.meituan.com"],["饿了么","https://www.ele.me"],["滴滴出行","https://www.didiglobal.com"],["交管 12123","https://www.122.gov.cn"]]},{"cat":"工具效率","items":[["百度网盘","https://pan.baidu.com"],["阿里云盘","https://www.aliyundrive.com"],["夸克网盘","https://pan.quark.cn"],["腾讯文档","https://docs.qq.com"],["石墨文档","https://shimo.im"],["百度翻译","https://fanyi.baidu.com"],["有道翻译","https://fanyi.youdao.com"],["在线工具","https://tool.lu"],["草料二维码","https://cli.im"],["ProcessOn","https://www.processon.com"]]},{"cat":"学习知识","items":[["中国大学 MOOC","https://www.icourse163.org"],["学堂在线","https://www.xuetangx.com"],["慕课网","https://www.imooc.com"],["网易云课堂","https://study.163.com"],["极客时间","https://time.geekbang.org"],["扇贝单词","https://www.shanbay.com"],["不背单词","https://bbdc.cn"],["百度文库","https://wenku.baidu.com"],["中国知网","https://www.cnki.net"],["Coursera","https://www.coursera.org"]]},{"cat":"技术开发","items":[["开源中国","https://www.oschina.net"],["Gitee","https://gitee.com"],["Stack Overflow","https://stackoverflow.com"],["MDN Web Docs","https://developer.mozilla.org"],["CSDN","https://www.csdn.net"],["掘金","https://juejin.cn"],["菜鸟教程","https://www.runoob.com"],["思否","https://segmentfault.com"],["npm","https://www.npmjs.com"],["Cloudflare","https://www.cloudflare.com"]]},{"cat":"金融·文娱·政务","items":[["支付宝","https://www.alipay.com"],["微信支付","https://pay.weixin.qq.com"],["中国银行","https://www.boc.cn"],["东方财富","https://www.eastmoney.com"],["同花顺","https://www.10jqka.com.cn"],["网易云音乐","https://music.163.com"],["QQ 音乐","https://y.qq.com"],["酷狗音乐","https://www.kugou.com"],["微信读书","https://weread.qq.com"],["国家政务服务平台","https://gjzwfw.www.gov.cn"]]}];
+    var navCategory = '全部';
+    var navQuery = '';
+    var navSearchEl = document.getElementById('nav-search');
+    var navTabsEl = document.getElementById('nav-tabs');
+    var navGroupsEl = document.getElementById('nav-groups');
+    var navCountEl = document.getElementById('nav-count');
+    function renderNavTabs() {
+      clearNode(navTabsEl);
+      var cats = ['全部'].concat(NAV_DATA.map(function (g) { return g.cat; }));
+      cats.forEach(function (cat) {
+        var btn = makeEl('button', 'nav-tab' + (cat === navCategory ? ' is-active' : ''), cat);
+        btn.type = 'button';
+        btn.addEventListener('click', function () {
+          navCategory = cat;
+          renderNavTabs();
+          renderNavGroups();
+        });
+        navTabsEl.appendChild(btn);
+      });
+    }
+    function renderNavGroups() {
+      clearNode(navGroupsEl);
+      var q = navQuery.trim().toLowerCase();
+      var shown = 0;
+      NAV_DATA.forEach(function (g) {
+        if (navCategory !== '全部' && navCategory !== g.cat) { return; }
+        var list = g.items.filter(function (it) {
+          if (!q) { return true; }
+          return (it[0] + ' ' + it[1] + ' ' + g.cat).toLowerCase().indexOf(q) >= 0;
+        });
+        if (!list.length) { return; }
+        shown += list.length;
+        var group = makeEl('section', 'nav-group');
+        group.appendChild(makeEl('h2', 'nav-group__title', g.cat + '（' + list.length + '）'));
+        var grid = makeEl('div', 'nav-grid');
+        list.forEach(function (it) {
+          var a = makeEl('a', 'nav-link');
+          a.href = it[1];
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.appendChild(makeEl('span', 'nav-link__name', it[0]));
+          a.appendChild(makeEl('span', 'nav-link__url', it[1].replace(/^https?:\/\//, '')));
+          grid.appendChild(a);
+        });
+        group.appendChild(grid);
+        navGroupsEl.appendChild(group);
+      });
+      if (!shown) {
+        navGroupsEl.appendChild(makeEl('div', 'nav-empty', '没有匹配的网址'));
+      }
+      var total = NAV_DATA.reduce(function (n, g) { return n + g.items.length; }, 0);
+      setText(navCountEl, shown === total
+        ? total + ' 个常用网址 · 分 ' + NAV_DATA.length + ' 类 · 点击即可打开对应网页'
+        : '找到 ' + shown + ' 个网址（共 ' + total + ' 个）');
+    }
+    navSearchEl.addEventListener('input', function () {
+      navQuery = navSearchEl.value || '';
+      renderNavGroups();
+    });
+    renderNavTabs();
+    renderNavGroups();
+
+    var routeMatch = (location.search || '').match(/[?&]page=([^&]+)/);
+    applyRoute(routeMatch ? decodeURIComponent(routeMatch[1]) : '');
     renderDrawer();
   })();
   </script>
