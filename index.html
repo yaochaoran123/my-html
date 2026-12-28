@@ -448,27 +448,222 @@
       .paint-panel { width: 100%; max-height: none; }
       .paint-workspace { min-height: 440px; }
     }
+
+    /* 个人页：左头像账户框 + 右“其他”大方框 */
+    .me-view {
+      position: relative; z-index: 1; min-height: calc(100svh - 96px);
+      display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 32px);
+      padding: 72px 0 24px; align-items: stretch;
+    }
+    .me-view[hidden] { display: none; }
+    .me-left { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+    .me-account {
+      width: 100%; min-height: 96px; border: 1px solid #111; background: rgba(255,255,255,0.94);
+      display: flex; align-items: center; gap: 16px; padding: 14px 20px; color: #111;
+    }
+    .me-avatar {
+      width: 58px; height: 58px; border-radius: 50%; border: 1px solid #111;
+      display: flex; align-items: center; justify-content: center; flex: none;
+      font-family: var(--serif); font-size: 24px; color: #111; background: #f3f3f3;
+    }
+    .me-name { font-family: var(--serif); font-size: 20px; letter-spacing: 0.08em; }
+    .me-quick { display: flex; gap: 8px; flex-wrap: wrap; }
+    .me-btn {
+      min-height: 36px; padding: 6px 14px; border: 1px solid #111; border-radius: 0;
+      background: rgba(255,255,255,0.94); color: #111; font-family: var(--sans); font-size: 13px;
+      cursor: pointer;
+    }
+    .me-btn:hover { background: #111; color: #fff; }
+    .me-other {
+      border: 1px solid #111; background: rgba(255,255,255,0.95); color: #111;
+      display: flex; flex-direction: column; min-height: 520px;
+    }
+    .me-other__title {
+      margin: 0; padding: 28px 20px 18px; text-align: center;
+      font-family: var(--serif); font-size: clamp(42px, 6vw, 68px); font-weight: 400;
+      letter-spacing: 0.16em; border-bottom: 1px solid #111;
+    }
+    .me-other__body { padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 20px; }
+    .me-sec__title { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.16em; font-weight: 600; border-left: 3px solid #111; padding-left: 8px; }
+    .me-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .me-stat { border: 1px solid #111; padding: 12px 14px; }
+    .me-stat__num { font-family: var(--serif); font-size: 34px; line-height: 1.1; }
+    .me-stat__label { margin-top: 4px; font-size: 12px; color: #444; }
+    .me-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .me-input {
+      flex: 1; min-width: 110px; min-height: 36px; padding: 6px 10px;
+      border: 1px solid #111; border-radius: 0; background: #fff; color: #111; font-size: 13px;
+    }
+    .me-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+    .me-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border: 1px solid #bbb; padding: 6px 10px; font-size: 13px; background: #fafafa;
+    }
+    .me-item__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .me-item__actions { display: flex; gap: 5px; flex: none; }
+    .me-mini {
+      min-height: 28px; padding: 3px 8px; border: 1px solid #111; border-radius: 0;
+      background: #fff; color: #111; font-size: 12px; cursor: pointer;
+    }
+    .me-mini:hover { background: #111; color: #fff; }
+    .me-empty { font-size: 12px; color: #666; padding: 6px 0; }
+    .me-hint { font-size: 12px; color: #444; min-height: 18px; }
+    @media (max-width: 860px) {
+      .me-view { grid-template-columns: 1fr; }
+      .me-other { min-height: 420px; }
+    }
+
+    /* 注册 / 登录 / 滑块人机验证 */
+    .auth-mask {
+      position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(10, 10, 10, 0.72);
+    }
+    .auth-mask[hidden] { display: none; }
+    .auth-card {
+      width: min(420px, 100%); background: rgba(255,255,255,0.97); color: #111;
+      border: 1px solid #111; padding: 26px 26px 22px; box-shadow: 0 18px 56px rgba(0,0,0,0.45);
+    }
+    .auth-title { margin: 0 0 4px; font-family: var(--serif); font-size: 26px; letter-spacing: 0.14em; }
+    .auth-sub { margin: 0 0 18px; font-size: 12px; color: #555; }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label { display: block; font-size: 12px; margin-bottom: 5px; letter-spacing: 0.08em; }
+    .auth-field input[type=text], .auth-field input[type=password] {
+      width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #111; border-radius: 0;
+      background: #fff; color: #111; font-size: 14px;
+    }
+    .auth-btn {
+      width: 100%; min-height: 42px; border: 1px solid #111; border-radius: 0;
+      background: #111; color: #fff; font-size: 14px; letter-spacing: 0.14em; cursor: pointer;
+    }
+    .auth-btn:hover { background: #333; }
+    .auth-switch { margin-top: 12px; text-align: center; font-size: 12px; color: #444; }
+    .auth-switch button { border: 0; background: transparent; color: #111; text-decoration: underline; cursor: pointer; font-size: 12px; }
+    .auth-msg { min-height: 20px; margin: 8px 0 0; font-size: 12px; color: #b3261e; }
+    .auth-remember { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 10px 0 14px; cursor: pointer; }
+    .auth-remember[hidden] { display: none; }
+    .cap-box { margin: 12px 0 6px; border: 1px solid #111; background: #eee; }
+    .cap-canvas { display: block; width: 100%; height: auto; }
+    .cap-track {
+      position: relative; height: 34px; background: #dcdcdc; border-top: 1px solid #111;
+      display: flex; align-items: center; justify-content: center; font-size: 11px; color: #444; user-select: none;
+    }
+    .cap-knob {
+      position: absolute; left: 0; top: 0; width: 46px; height: 34px;
+      background: #111; color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: grab; touch-action: none;
+    }
+    .cap-knob:active { cursor: grabbing; }
+    .cap-box.is-pass .cap-track { background: #d9ead3; }
+    .cap-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #444; padding: 4px 8px; }
+    .cap-refresh { border: 0; background: transparent; color: #111; cursor: pointer; font-size: 11px; text-decoration: underline; }
+
+    /* 聊天页：仿 QQ 电脑版三栏布局 */
+    .chat-view {
+      position: relative; z-index: 1; height: calc(100svh - 88px); min-height: 500px;
+      margin: 72px 0 16px; display: flex; border: 1px solid #111;
+      background: rgba(250,250,250,0.97); color: #111; overflow: hidden;
+    }
+    .chat-view[hidden] { display: none; }
+    .qq-rail {
+      width: 58px; flex: none; background: #222; color: #eee;
+      display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0;
+    }
+    .qq-rail__avatar {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid #ccc;
+      display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 18px;
+    }
+    .qq-rail__btn {
+      width: 40px; height: 40px; border: 0; background: transparent; color: #ddd;
+      font-size: 11px; cursor: pointer;
+    }
+    .qq-rail__btn:hover, .qq-rail__btn.is-active { background: #3a3a3a; color: #fff; }
+    .qq-list { width: 232px; flex: none; border-right: 1px solid #c8c8c8; display: flex; flex-direction: column; background: #f2f2f2; }
+    .qq-list__head { padding: 14px 12px 10px; border-bottom: 1px solid #d6d6d6; }
+    .qq-list__title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; margin-bottom: 8px; }
+    .qq-list__search { width: 100%; min-height: 30px; border: 1px solid #bbb; border-radius: 0; padding: 4px 8px; font-size: 12px; background: #fff; color: #111; }
+    .qq-friends { flex: 1; overflow-y: auto; }
+    .qq-friend {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px;
+      border: 0; border-bottom: 1px solid #e4e4e4; background: transparent; text-align: left; cursor: pointer;
+      font-size: 13px; color: #111;
+    }
+    .qq-friend:hover { background: #e4e9f0; }
+    .qq-friend.is-active { background: #cfe0f5; }
+    .qq-friend__avatar {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid #999;
+      display: flex; align-items: center; justify-content: center; background: #fff; flex: none; font-family: var(--serif);
+    }
+    .qq-friend__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qq-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; }
+    .qq-chat__head { padding: 12px 18px; border-bottom: 1px solid #d6d6d6; font-size: 15px; font-weight: 600; letter-spacing: 0.06em; }
+    .qq-msgs { flex: 1; overflow-y: auto; padding: 18px 20px; background: #f7f8fa; display: flex; flex-direction: column; gap: 12px; }
+    .qq-msg { display: flex; gap: 10px; align-items: flex-start; max-width: 78%; }
+    .qq-msg--me { align-self: flex-end; flex-direction: row-reverse; }
+    .qq-msg__avatar {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid #aaa; background: #fff;
+      display: flex; align-items: center; justify-content: center; flex: none; font-size: 13px;
+    }
+    .qq-bubble { padding: 9px 12px; background: #fff; border: 1px solid #dcdcdc; font-size: 13px; line-height: 1.6; word-break: break-word; }
+    .qq-msg--me .qq-bubble { background: #dbeafe; border-color: #b6d0f5; }
+    .qq-bubble img { display: block; max-width: 260px; max-height: 220px; cursor: zoom-in; }
+    .qq-tools { display: flex; gap: 8px; align-items: center; padding: 8px 16px 0; }
+    .qq-tool {
+      min-height: 28px; padding: 3px 10px; border: 1px solid #bbb; border-radius: 0;
+      background: #f7f7f7; color: #111; font-size: 12px; cursor: pointer;
+    }
+    .qq-tool:hover { background: #e5e5e5; }
+    .qq-input {
+      flex: 1; min-height: 96px; margin: 8px 16px; padding: 10px 12px; resize: none;
+      border: 1px solid #ccc; border-radius: 0; background: #fff; color: #111;
+      font-family: var(--sans); font-size: 13px; line-height: 1.5;
+    }
+    .qq-send-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 0 16px 12px; }
+    .qq-send { min-height: 34px; padding: 6px 22px; border: 1px solid #111; border-radius: 0; background: #1e88e5; color: #fff; font-size: 13px; cursor: pointer; }
+    .qq-send:hover { background: #1565c0; }
+    .qq-empty { padding: 40px; text-align: center; color: #777; font-size: 13px; }
   </style>
 </head>
 <body data-page-node-id="XZazJYeFksQMc0RZP9AlNQ">
   <div data-page-node-id="0UdHg2MQh26uClEhzPBU9L" class="page">
-    <div data-page-node-id="T9ymCaKUjPI3mXw0tgXBt7" id="view-intro">
-    <header data-page-node-id="iN5Lv6eGJ5BYtQW2etZGit" class="topbar">
-      <span data-page-node-id="EVVChvVSjT4Qj8DdtgAuXE" class="topbar__badge"><!--pnid:INwEz2CYYZ3dufKloZU7ZG-->个人主页 / ABOUT</span>
-      <span data-page-node-id="lZYfVbFZcDlpl0L9tW8wpQ" class="topbar__badge"><span data-page-node-id="hUB0258TQJ6DiWmPETHTNb" aria-hidden="true" class="topbar__dot"></span><!--pnid:TcVrbzDlkHeW0Mmzx5n4Yy-->SJZ · 01</span>
-    </header>
+    <section class="me-view" id="view-me">
+      <div class="me-left">
+        <div class="me-account">
+          <div class="me-avatar" id="me-avatar">姚</div>
+          <div class="me-name" id="me-name">登录账户名称</div>
+        </div>
+        <div class="me-quick">
+          <button class="me-btn" id="me-open-chat" type="button">打开聊天</button>
+          <button class="me-btn" id="me-logout" type="button">退出登录</button>
+        </div>
+      </div>
 
-    <main data-page-node-id="1HM6aiMuhgXQW2bOFXDaE1" aria-label="姚超然的个人介绍" class="stage">
-      <section data-page-node-id="lpD2wJv6MQP1ld0aYfLvXw" aria-label="名字" class="box box--name">
-        <h1 data-page-node-id="MrvM0BEgfpcWz68P6dCNhh" class="name"><!--pnid:M2PZQx1DslozQ11UjHd04J-->姚超然</h1>
-        <p data-page-node-id="BvG3rIBCSrvrtrnqGQxFCx" class="pinyin"><!--pnid:7nqukrfNtEJBxpzRDcxVRk-->YAO CHAORAN</p>
-      </section>
+      <div class="me-other">
+        <h1 class="me-other__title">其他</h1>
+        <div class="me-other__body">
+          <section>
+            <h2 class="me-sec__title">战绩</h2>
+            <div class="me-stats">
+              <div class="me-stat"><div class="me-stat__num" id="me-games">0</div><div class="me-stat__label" id="me-games-label">今年棋局次数</div></div>
+              <div class="me-stat"><div class="me-stat__num" id="me-wins">0</div><div class="me-stat__label">今年胜利次数</div></div>
+            </div>
+          </section>
 
-      <section data-page-node-id="EYjFM5ixeW3GyB6JOBxCMx" aria-label="介绍" class="box box--intro">
-        <p data-page-node-id="wG8YRiCsCDxDDR3z5FYRRu" class="intro"><!--pnid:vea6I9ODfmys4O4yO0JjpH-->我是一个开朗，热爱公共交通的人，我是一个乐于助人、相貌不算太差把......、学习还行吧。我出生于河北石家庄市（省会），一生不伤心</p>
-      </section>
-    </main>
-    </div>
+          <section>
+            <h2 class="me-sec__title">个人好友</h2>
+            <div class="me-row" style="margin-bottom:8px;">
+              <input class="me-input" id="me-search" type="search" placeholder="搜索名称添加好友…" autocomplete="off">
+              <button class="me-btn" id="me-search-btn" type="button">搜索</button>
+            </div>
+            <div class="me-list" id="me-search-results"></div>
+            <div class="me-hint" id="me-friend-hint"></div>
+            <h2 class="me-sec__title" style="margin-top:14px;">好友邀请</h2>
+            <div class="me-list" id="me-requests"></div>
+            <h2 class="me-sec__title" style="margin-top:14px;">我的好友</h2>
+            <div class="me-list" id="me-friends"></div>
+          </section>
+        </div>
+      </div>
+    </section>
 
     <section data-page-node-id="mzHgdGzsUH2p45NsPzPStM" class="chess-view" hidden id="view-chess">
       <div data-page-node-id="Ndxjthvq9og5AeJw1QTpvn" class="chess__head">
@@ -598,6 +793,57 @@
         </div>
       </div>
     </section>
+
+    <section class="chat-view" hidden id="view-chat">
+      <div class="qq-rail">
+        <div class="qq-rail__avatar" id="qq-me-avatar">姚</div>
+        <button class="qq-rail__btn is-active" id="qq-rail-msg" type="button">消息</button>
+        <button class="qq-rail__btn" id="qq-rail-me" type="button">个人</button>
+      </div>
+      <div class="qq-list">
+        <div class="qq-list__head">
+          <div class="qq-list__title">好友列表</div>
+          <input class="qq-list__search" id="qq-search" type="search" placeholder="搜索好友…" autocomplete="off">
+        </div>
+        <div class="qq-friends" id="qq-friends"></div>
+      </div>
+      <div class="qq-chat">
+        <div class="qq-chat__head" id="qq-chat-title">选择一个好友开始聊天</div>
+        <div class="qq-msgs" id="qq-msgs"><div class="qq-empty">从左侧选择好友，发送文字或照片</div></div>
+        <div class="qq-tools">
+          <button class="qq-tool" id="qq-img-btn" type="button">发送图片</button>
+          <input id="qq-img-file" type="file" accept="image/*" hidden>
+        </div>
+        <textarea class="qq-input" id="qq-input" placeholder="输入消息，按 Ctrl+Enter 发送…"></textarea>
+        <div class="qq-send-row">
+          <span class="me-hint" id="qq-hint"></span>
+          <button class="qq-send" id="qq-send" type="button">发送</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="auth-mask" hidden id="auth-mask">
+    <div class="auth-card">
+      <h1 class="auth-title" id="auth-title">注册</h1>
+      <p class="auth-sub" id="auth-sub">创建账户后即可登录</p>
+      <div id="auth-fields">
+        <div class="auth-field"><label for="auth-name">1. 名称</label><input id="auth-name" type="text" autocomplete="username" maxlength="20" placeholder="输入账户名称"></div>
+        <div class="auth-field"><label for="auth-pwd">2. 密码</label><input id="auth-pwd" type="password" autocomplete="new-password" placeholder="输入密码"></div>
+        <div class="auth-field" id="auth-confirm-wrap"><label for="auth-pwd2">3. 确认密码</label><input id="auth-pwd2" type="password" autocomplete="new-password" placeholder="再次输入密码"></div>
+        <div id="auth-cap-wrap" hidden>
+          <div class="cap-box" id="cap-box">
+            <div class="cap-head"><span>滑块人机验证</span><button class="cap-refresh" id="cap-refresh" type="button">换一张</button></div>
+            <canvas class="cap-canvas" id="cap-canvas" width="360" height="120"></canvas>
+            <div class="cap-track" id="cap-track"><span id="cap-track-text">拖动滑块，将拼图移到缺口</span><div class="cap-knob" id="cap-knob">››</div></div>
+          </div>
+        </div>
+        <label class="auth-remember" id="auth-remember-wrap" hidden><input type="checkbox" id="auth-remember" checked> 在此设备保持登录</label>
+      </div>
+      <button class="auth-btn" id="auth-submit" type="button">注册</button>
+      <p class="auth-msg" id="auth-msg"></p>
+      <div class="auth-switch"><span id="auth-switch-text">已有账户？</span> <button id="auth-switch-btn" type="button">去登录</button></div>
+    </div>
   </div>
 
   <button data-page-node-id="7QQF7IZEgNcUgnGvroS5d6" aria-expanded="false" aria-label="打开菜单" class="hamburger" id="menu-btn" type="button">
@@ -626,10 +872,11 @@
     var drawerMask = document.getElementById('drawer-mask');
     var drawerHead = document.getElementById('drawer-head');
     var drawerList = document.getElementById('drawer-list');
-    var viewIntro = document.getElementById('view-intro');
+    var viewMe = document.getElementById('view-me');
     var viewChess = document.getElementById('view-chess');
     var viewNav = document.getElementById('view-nav');
     var viewPaint = document.getElementById('view-paint');
+    var viewChat = document.getElementById('view-chat');
     var modal = document.getElementById('modal');
     var modalTitle = document.getElementById('modal-title');
     var modalDesc = document.getElementById('modal-desc');
@@ -691,7 +938,8 @@
       clearNode(drawerList);
       if (drawerLevel === 'root') {
         setText(drawerHead, '菜单');
-        addDrawerItem('介绍', function () { openPage('intro'); }, '↗');
+        addDrawerItem('个人', function () { openPage('me'); }, '↗');
+        addDrawerItem('聊天', function () { openPage('chat'); }, '↗');
         addDrawerItem('国际象棋', function () { drawerGame = 'chess'; drawerLevel = 'chess'; renderDrawer(); }, '›');
         addDrawerItem('围棋', function () { drawerGame = 'go'; drawerLevel = 'go'; renderDrawer(); }, '›');
         addDrawerItem('五子棋', function () { drawerGame = 'gomoku'; drawerLevel = 'gomoku'; renderDrawer(); }, '›');
@@ -715,37 +963,44 @@
         addDrawerItem('输入邀请码', function () { openPage(drawerGame, { mode: 'online', role: 'join' }); }, '↗');
       }
     }
-    function showIntro() {
+    function hideAllViews() {
+      viewMe.hidden = true;
       viewChess.hidden = true;
       viewNav.hidden = true;
       viewPaint.hidden = true;
-      viewIntro.hidden = false;
-      document.title = '姚超然 · 个人主页';
+      viewChat.hidden = true;
+    }
+    function showMe() {
+      hideAllViews();
+      viewMe.hidden = false;
+      document.title = '个人 · 姚超然';
+      if (window.userRefresh) { window.userRefresh(); }
       window.scrollTo(0, 0);
     }
     function showChess() {
-      viewIntro.hidden = true;
-      viewNav.hidden = true;
-      viewPaint.hidden = true;
+      hideAllViews();
       viewChess.hidden = false;
       document.title = R.label + ' · 姚超然';
       window.scrollTo(0, 0);
     }
     function showNav() {
-      viewIntro.hidden = true;
-      viewChess.hidden = true;
-      viewPaint.hidden = true;
+      hideAllViews();
       viewNav.hidden = false;
       document.title = '网页导航 · 姚超然';
       window.scrollTo(0, 0);
     }
     function showPaint() {
-      viewIntro.hidden = true;
-      viewChess.hidden = true;
-      viewNav.hidden = true;
+      hideAllViews();
       viewPaint.hidden = false;
       document.title = '画图 · 姚超然';
       if (window.paintInit) { window.paintInit(); }
+      window.scrollTo(0, 0);
+    }
+    function showChat() {
+      hideAllViews();
+      viewChat.hidden = false;
+      document.title = '聊天 · 姚超然';
+      if (window.chatRefresh) { window.chatRefresh(); }
       window.scrollTo(0, 0);
     }
     function pageUrl(page, params) {
@@ -775,7 +1030,12 @@
       params = params || {};
       if (page === 'nav') { showNav(); return; }
       if (page === 'paint') { showPaint(); return; }
-      if (page === 'intro' || !page) { showIntro(); return; }
+      if (page === 'chat') {
+        showChat();
+        if (params && params.friend) { selectChatFriend(params.friend); }
+        return;
+      }
+      if (page === 'me' || page === 'intro' || !page) { showMe(); return; }
       if (STRATS[page]) {
         setKind(page);
         closeOnline();
@@ -810,7 +1070,7 @@
         }
         return;
       }
-      showIntro();
+      showMe();
     }
     menuBtn.addEventListener('click', function () {
       if (drawer.classList.contains('is-open')) { closeDrawer(); } else { openDrawer(); }
@@ -950,7 +1210,7 @@
     var regMqtt = null;
     var retainedPromise = null;
     var retainedOwnerWait = null;
-    function retainedConnect() {
+    function retainedConnect(timeoutMs) {
       if (regMqtt && regMqtt.connected) { return Promise.resolve(regMqtt); }
       if (regMqtt && regMqtt.pending) { return regMqtt.pending; }
       var ws;
@@ -967,7 +1227,7 @@
           try { ws.close(); } catch (e) {}
           if (regMqtt === obj) { regMqtt = null; }
           reject(new Error('registry timeout'));
-        }, 12000);
+        }, timeoutMs || 12000);
         function fail() {
           if (settled) { return; }
           settled = true;
@@ -1030,6 +1290,10 @@
       } catch (err) { return false; }
     }
     function dispatchRetained(topic, body) {
+      if (topic.indexOf('yc_u/') === 0) {
+        if (window.handleUserData) { window.handleUserData(topic, body); }
+        return;
+      }
       if (topic.indexOf(REGISTRY_TOPIC_PREFIX) !== 0) { return; }
       var code = topic.slice(REGISTRY_TOPIC_PREFIX.length);
       if (!/^\d{7}$/.test(code)) { return; }
@@ -1287,6 +1551,10 @@
       if (joinWaitTimer) { clearTimeout(joinWaitTimer); joinWaitTimer = null; }
     }
     function dispatchMqtt(topic, body) {
+      if (topic.indexOf('yc_u/') === 0) {
+        if (window.handleUserData) { window.handleUserData(topic, body); }
+        return;
+      }
       var msg;
       try { msg = JSON.parse(body); } catch (err) { return; }
       if (topic === MQTT_REGISTRY_TOPIC) {
@@ -1850,15 +2118,21 @@
       }
     }
     function showGameOverModal(result) {
+      if (window.recordGameResult) {
+        var myColor = game.mode === 'online' ? game.playerColor : 'w';
+        var winKeys = myColor === 'w' ? ['白方获胜', '白胜'] : ['黑方获胜', '黑胜'];
+        var isWin = winKeys.some(function (k) { return result.indexOf(k) >= 0; });
+        window.recordGameResult(isWin);
+      }
       openModal('对局结束', result);
       addModalBtn('再来一局', function () {
         hideModal();
         document.getElementById('btn-restart').click();
       }, true);
-      addModalBtn('返回主界面（介绍页）', function () {
+      addModalBtn('返回个人页', function () {
         hideModal();
         closeOnline();
-        showIntro();
+        showMe();
       });
     }
     function evaluateGameEnd() {
@@ -1988,7 +2262,7 @@
     });
     document.getElementById('btn-back').addEventListener('click', function () {
       closeOnline();
-      showIntro();
+      showMe();
       openDrawer();
     });
 
@@ -2183,7 +2457,7 @@
       if (showTimeout) {
         hideModal();
         closeOnline();
-        showIntro();
+        showMe();
         var kind = R.kind;
         openModal('匹配超时', '');
         addNotice('30 秒内未匹配到在线玩家，已自动退出匹配。');
@@ -2192,7 +2466,7 @@
           setKind(kind);
           openPage(kind, { mode: 'online', role: 'match' });
         }, true);
-        addModalBtn('返回介绍页', hideModal);
+        addModalBtn('返回个人页', hideModal);
       }
     }
     function publishMatchSearch(st) {
@@ -2227,7 +2501,7 @@
       addModalBtn('取消匹配', function () {
         stopOnlineMatch(false);
         hideModal();
-        showIntro();
+        showMe();
       });
       var st = {
         active: true, kind: kind, partner: null, room: null, joined: false,
@@ -3533,6 +3807,617 @@
     }
     window.paintInit = initPaint;
     initPaint();
+
+    /* ---------- 账户、滑块验证、战绩、好友、聊天（MQTT retained 全局同步） ---------- */
+    var USER = {
+      me: '', sess: '', mode: 'register', accounts: {}, friendLists: {},
+      stats: null, friends: [], requests: {}, sent: {}, chats: {},
+      capPassed: false, capTarget: 150, capY: 45, capX: 0, capBg: null,
+      chatWith: '', brokerReady: false
+    };
+    var SESSION_KEY = 'yc_user_session';
+    var SENT_KEY = 'yc_sent_reqs';
+    var CACHE_KEY = 'yc_user_cache';
+    var authMask = document.getElementById('auth-mask');
+    var authTitle = document.getElementById('auth-title');
+    var authSub = document.getElementById('auth-sub');
+    var authName = document.getElementById('auth-name');
+    var authPwd = document.getElementById('auth-pwd');
+    var authPwd2 = document.getElementById('auth-pwd2');
+    var authConfirmWrap = document.getElementById('auth-confirm-wrap');
+    var authCapWrap = document.getElementById('auth-cap-wrap');
+    var authRememberWrap = document.getElementById('auth-remember-wrap');
+    var authRemember = document.getElementById('auth-remember');
+    var authSubmit = document.getElementById('auth-submit');
+    var authMsg = document.getElementById('auth-msg');
+    var authSwitchText = document.getElementById('auth-switch-text');
+    var authSwitchBtn = document.getElementById('auth-switch-btn');
+    var capBox = document.getElementById('cap-box');
+    var capCanvas = document.getElementById('cap-canvas');
+    var capTrack = document.getElementById('cap-track');
+    var capTrackText = document.getElementById('cap-track-text');
+    var capKnob = document.getElementById('cap-knob');
+    var capCtx = capCanvas.getContext('2d');
+
+    function validUserName(n) { return /^[\u4e00-\u9fa5A-Za-z0-9_]{1,20}$/.test(n || ''); }
+    function pairKey(a, b) { return [a, b].sort().join('__'); }
+    function randomHex(n) {
+      var s = '';
+      for (var i = 0; i < n; i++) { s += Math.floor(Math.random() * 16).toString(16); }
+      return s;
+    }
+    function hashPassword(pwd, salt) {
+      var data = enc.encode(salt + '|' + pwd);
+      if (window.crypto && crypto.subtle) {
+        return crypto.subtle.importKey('raw', data, { name: 'PBKDF2' }, false, ['deriveBits'])
+          .then(function (key) {
+            return crypto.subtle.deriveBits({
+              name: 'PBKDF2', salt: enc.encode('yaochaoran-user'), iterations: 60000, hash: 'SHA-256'
+            }, key, 256);
+          })
+          .then(function (bits) {
+            return Array.from(new Uint8Array(bits)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          });
+      }
+      var h = 2166136261;
+      for (var i = 0; i < data.length; i++) { h ^= data[i]; h = (h * 16777619) >>> 0; }
+      return Promise.resolve(('00000000' + h.toString(16)).slice(-8));
+    }
+    function userPublish(topic, text) {
+      var ok = false;
+      if (regMqtt && regMqtt.connected) { ok = retainedPublish(topic, text) || ok; }
+      if (mqtt && mqtt.connected) { ok = mqttPublish(topic, text, false) || ok; }
+      return ok;
+    }
+    function ensureUserBroker() {
+      retainedSubscribe('yc_u/#');
+      mqttSubscribe('yc_u/#');
+      return Promise.all([
+        retainedConnect(3500).then(function () {
+          retainedSubscribe('yc_u/#');
+          USER.brokerMode = 'retained';
+        }, function () { USER.brokerMode = 'live'; }),
+        mqttConnect().then(function () { mqttSubscribe('yc_u/#'); }, function () {})
+      ]).then(function () {
+        USER.brokerReady = USER.brokerMode === 'retained' || (mqtt && mqtt.connected);
+        if (!USER.brokerReady) { throw new Error('no broker'); }
+        return new Promise(function (resolve) { setTimeout(resolve, 1000); });
+      });
+    }
+    function saveUserCache() {
+      if (!USER.me) { return; }
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          name: USER.me, accounts: USER.accounts, stats: USER.stats,
+          friends: USER.friends, requests: USER.requests, chats: USER.chats
+        }));
+      } catch (e) {}
+    }
+    function loadUserCache(name) {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (c && c.name === name) {
+          USER.accounts = c.accounts || {};
+          USER.stats = c.stats || null;
+          USER.friends = c.friends || [];
+          USER.requests = c.requests || {};
+          USER.chats = c.chats || {};
+        }
+      } catch (e) {}
+    }
+    function setAuthMsg(text) { setText(authMsg, text || ''); }
+    function setAuthMode(mode) {
+      USER.mode = mode;
+      setAuthMsg('');
+      if (mode === 'register') {
+        setText(authTitle, '注册');
+        setText(authSub, '填写三项信息创建账户，注册完成后即可登录');
+        authConfirmWrap.hidden = false;
+        authCapWrap.hidden = true;
+        authRememberWrap.hidden = true;
+        setText(authSubmit, '注册');
+        setText(authSwitchText, '已有账户？');
+        setText(authSwitchBtn, '去登录');
+      } else {
+        setText(authTitle, '登录');
+        setText(authSub, '完成滑块人机验证后登录');
+        authConfirmWrap.hidden = true;
+        authCapWrap.hidden = false;
+        authRememberWrap.hidden = false;
+        setText(authSubmit, '登录');
+        setText(authSwitchText, '还没有账户？');
+        setText(authSwitchBtn, '去注册');
+        resetCaptcha();
+      }
+    }
+    function showAuth() {
+      authMask.hidden = false;
+      closeDrawer();
+      hideModal();
+      setAuthMode(USER.mode);
+    }
+    function finishLogin(name, token, remember) {
+      USER.me = name;
+      USER.sess = token;
+      if (remember) {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify({ name: name, sess: token })); } catch (e) {}
+      } else {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      }
+      authMask.hidden = true;
+      if (USER.accounts[name]) { userPublish('yc_u/acc/' + name, JSON.stringify(USER.accounts[name])); }
+      saveUserCache();
+      renderMeAll();
+      renderChatAll();
+    }
+    function logout() {
+      USER.me = '';
+      USER.sess = '';
+      USER.chats = {};
+      USER.chatWith = '';
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      setAuthMode('login');
+      showAuth();
+    }
+    function submitAuth() {
+      var name = (authName.value || '').trim();
+      var pwd = authPwd.value || '';
+      if (!validUserName(name)) { setAuthMsg('名称需为 1~20 位中文、字母、数字或下划线'); return; }
+      if (pwd.length < 4) { setAuthMsg('密码至少 4 位'); return; }
+      setAuthMsg('正在连接…');
+      var myRec = null, loginToken = null;
+      ensureUserBroker().then(function () {
+        if (USER.mode === 'register') {
+          if (USER.accounts[name]) { setAuthMsg('该名称已被注册，请直接登录'); return; }
+          if (pwd !== authPwd2.value) { setAuthMsg('两次输入的密码不一致'); return; }
+          var salt = randomHex(16);
+          return hashPassword(pwd, salt).then(function (hash) {
+            myRec = { u: name, h: salt + ':' + hash, s: '', t: Date.now() };
+            userPublish('yc_u/acc/' + name, JSON.stringify(myRec));
+            return new Promise(function (resolve) { setTimeout(resolve, 900); });
+          }).then(function () {
+            var cur = USER.accounts[name];
+            if (!cur || cur.h !== myRec.h) { setAuthMsg('该名称已被其他人注册，请换一个'); return; }
+            authPwd.value = ''; authPwd2.value = '';
+            setAuthMode('login');
+            authName.value = name;
+            setAuthMsg('注册成功，请完成滑块验证后登录');
+          });
+        }
+        var acc = USER.accounts[name];
+        if (!acc || !acc.h) { setAuthMsg('账户不存在，请先注册'); return; }
+        if (!USER.capPassed) { setAuthMsg('请先完成滑块人机验证'); return; }
+        var parts = String(acc.h).split(':');
+        return hashPassword(pwd, parts[0] || '').then(function (hash) {
+          if ((parts[0] || '') + ':' + hash !== acc.h) { resetCaptcha(); setAuthMsg('密码错误，请重试'); return; }
+          loginToken = randomHex(24);
+          var updated = { u: name, h: acc.h, s: loginToken, t: Date.now() };
+          userPublish('yc_u/acc/' + name, JSON.stringify(updated));
+          return new Promise(function (resolve) { setTimeout(resolve, 500); });
+        }).then(function () {
+          if (USER.accounts[name] && USER.accounts[name].s !== loginToken) { setAuthMsg('登录状态冲突，请重试'); return; }
+          finishLogin(name, loginToken, authRemember.checked);
+        });
+      }).catch(function () {
+        setAuthMsg('连接服务器失败，请检查网络后重试');
+      });
+    }
+
+    /* 滑块拼图人机验证 */
+    function capPath(ctx, x, y, size) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + size, y);
+      ctx.lineTo(x + size, y + size * 0.36);
+      ctx.arc(x + size, y + size * 0.5, size * 0.14, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(x + size, y + size);
+      ctx.lineTo(x, y + size);
+      ctx.closePath();
+    }
+    function resetCaptcha() {
+      USER.capPassed = false;
+      USER.capX = 0;
+      capBox.classList.remove('is-pass');
+      setText(capTrackText, '拖动滑块，将拼图移到缺口');
+      capKnob.style.left = '0px';
+      var bg = document.createElement('canvas');
+      bg.width = 360; bg.height = 120;
+      var g = bg.getContext('2d');
+      var c1 = Math.floor(Math.random() * 120 + 60);
+      var c2 = Math.floor(Math.random() * 120 + 60);
+      var grad = g.createLinearGradient(0, 0, 360, 120);
+      grad.addColorStop(0, 'hsl(' + c1 + ',55%,68%)');
+      grad.addColorStop(1, 'hsl(' + c2 + ',60%,42%)');
+      g.fillStyle = grad; g.fillRect(0, 0, 360, 120);
+      for (var i = 0; i < 14; i++) {
+        g.strokeStyle = 'rgba(255,255,255,' + (0.15 + Math.random() * 0.25) + ')';
+        g.lineWidth = 1 + Math.random() * 2;
+        g.beginPath();
+        g.arc(Math.random() * 360, Math.random() * 120, 8 + Math.random() * 38, 0, Math.PI * 2);
+        g.stroke();
+      }
+      USER.capBg = bg;
+      USER.capTarget = 76 + Math.floor(Math.random() * 190);
+      USER.capY = 28 + Math.floor(Math.random() * 48);
+      drawCaptcha();
+    }
+    function drawCaptcha() {
+      if (!USER.capBg) { return; }
+      var size = 40;
+      capCtx.clearRect(0, 0, 360, 120);
+      capCtx.drawImage(USER.capBg, 0, 0);
+      capCtx.save();
+      capPath(capCtx, USER.capTarget, USER.capY, size);
+      capCtx.fillStyle = 'rgba(0,0,0,0.42)';
+      capCtx.fill();
+      capCtx.strokeStyle = 'rgba(255,255,255,0.85)';
+      capCtx.lineWidth = 1.5;
+      capCtx.stroke();
+      capCtx.restore();
+      capCtx.save();
+      capPath(capCtx, USER.capX, USER.capY, size);
+      capCtx.clip();
+      capCtx.drawImage(USER.capBg, USER.capX - USER.capX, 0);
+      capCtx.restore();
+      capCtx.save();
+      capPath(capCtx, USER.capX, USER.capY, size);
+      capCtx.strokeStyle = '#fff';
+      capCtx.lineWidth = 2;
+      capCtx.stroke();
+      capCtx.restore();
+    }
+    var capDragging = false, capStartX = 0, capStartLeft = 0;
+    capKnob.addEventListener('pointerdown', function (e) {
+      if (USER.capPassed) { return; }
+      capDragging = true;
+      capStartX = e.clientX;
+      capStartLeft = parseFloat(capKnob.style.left) || 0;
+      try { capKnob.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    capKnob.addEventListener('pointermove', function (e) {
+      if (!capDragging) { return; }
+      var maxLeft = capTrack.clientWidth - capKnob.clientWidth;
+      var left = Math.max(0, Math.min(maxLeft, capStartLeft + e.clientX - capStartX));
+      capKnob.style.left = left + 'px';
+      USER.capX = left / (maxLeft || 1) * (360 - 40);
+      drawCaptcha();
+    });
+    function capEnd() {
+      if (!capDragging) { return; }
+      capDragging = false;
+      if (Math.abs(USER.capX - USER.capTarget) <= 8) {
+        USER.capPassed = true;
+        USER.capX = USER.capTarget;
+        capBox.classList.add('is-pass');
+        setText(capTrackText, '验证通过');
+        drawCaptcha();
+        setAuthMsg('');
+      } else {
+        USER.capX = 0;
+        capKnob.style.left = '0px';
+        drawCaptcha();
+        setText(capTrackText, '位置不对，请重新拖动');
+      }
+    }
+    capKnob.addEventListener('pointerup', capEnd);
+    capKnob.addEventListener('pointercancel', capEnd);
+    document.getElementById('cap-refresh').addEventListener('click', resetCaptcha);
+
+    /* 个人页：战绩、好友搜索、邀请、好友列表 */
+    function renderMeProfile() {
+      setText(document.getElementById('me-name'), USER.me || '登录账户名称');
+      setText(document.getElementById('me-avatar'), USER.me ? USER.me.slice(0, 1) : '姚');
+      setText(document.getElementById('qq-me-avatar'), USER.me ? USER.me.slice(0, 1) : '姚');
+    }
+    function renderMeStats() {
+      var y = new Date().getFullYear();
+      var st = USER.stats;
+      if (!st || st.y !== y) { st = { y: y, g: 0, w: 0 }; }
+      setText(document.getElementById('me-games'), String(st.g || 0));
+      setText(document.getElementById('me-wins'), String(st.w || 0));
+      setText(document.getElementById('me-games-label'), y + ' 年棋局次数');
+    }
+    window.recordGameResult = function (isWin) {
+      if (!USER.me) { return; }
+      var y = new Date().getFullYear();
+      var st = USER.stats && USER.stats.y === y ? USER.stats : { y: y, g: 0, w: 0 };
+      st.g = (st.g || 0) + 1;
+      st.w = (st.w || 0) + (isWin ? 1 : 0);
+      USER.stats = st;
+      userPublish('yc_u/stat/' + USER.me, JSON.stringify(st));
+      saveUserCache();
+      renderMeStats();
+    };
+    function renderMeSearch() {
+      var box = document.getElementById('me-search-results');
+      clearNode(box);
+      if (!USER.me) { return; }
+      var q = (document.getElementById('me-search').value || '').trim().toLowerCase();
+      if (!q) { box.appendChild(makeEl('div', 'me-empty', '输入名称搜索已注册用户')); return; }
+      var found = Object.keys(USER.accounts).filter(function (n) {
+        return n !== USER.me && n.toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 12);
+      if (!found.length) { box.appendChild(makeEl('div', 'me-empty', '没有找到匹配的用户')); return; }
+      found.forEach(function (n) {
+        var row = makeEl('div', 'me-item');
+        row.appendChild(makeEl('span', 'me-item__name', n));
+        var act = makeEl('div', 'me-item__actions');
+        if (USER.friends.indexOf(n) >= 0) {
+          act.appendChild(makeEl('span', 'me-empty', '已是好友'));
+        } else if (USER.sent[n]) {
+          act.appendChild(makeEl('span', 'me-empty', '已邀请'));
+        } else {
+          var b = makeEl('button', 'me-mini', '发送邀请');
+          b.type = 'button';
+          b.addEventListener('click', function () { sendFriendRequest(n); });
+          act.appendChild(b);
+        }
+        row.appendChild(act);
+        box.appendChild(row);
+      });
+    }
+    function sendFriendRequest(to) {
+      if (!USER.me || !to || to === USER.me) { return; }
+      userPublish('yc_u/req/' + USER.me + '__' + to, JSON.stringify({ f: USER.me, t: to, ts: Date.now() }));
+      USER.sent[to] = true;
+      try { localStorage.setItem(SENT_KEY, JSON.stringify(USER.sent)); } catch (e) {}
+      saveUserCache();
+      setText(document.getElementById('me-friend-hint'), '已向「' + to + '」发送好友邀请');
+      renderMeSearch();
+    }
+    function renderMeRequests() {
+      var box = document.getElementById('me-requests');
+      clearNode(box);
+      var names = Object.keys(USER.requests);
+      if (!names.length) { box.appendChild(makeEl('div', 'me-empty', '暂无好友邀请')); return; }
+      names.forEach(function (from) {
+        var row = makeEl('div', 'me-item');
+        row.appendChild(makeEl('span', 'me-item__name', from + ' 邀请你成为好友'));
+        var act = makeEl('div', 'me-item__actions');
+        var yes = makeEl('button', 'me-mini', '同意');
+        yes.type = 'button';
+        yes.addEventListener('click', function () { answerFriendRequest(from, true); });
+        var no = makeEl('button', 'me-mini', '拒绝');
+        no.type = 'button';
+        no.addEventListener('click', function () { answerFriendRequest(from, false); });
+        act.appendChild(yes); act.appendChild(no);
+        row.appendChild(act);
+        box.appendChild(row);
+      });
+    }
+    function answerFriendRequest(from, accept) {
+      if (!USER.me || !USER.requests[from]) { return; }
+      if (accept) {
+        if (USER.friends.indexOf(from) < 0) {
+          USER.friends.push(from);
+          userPublish('yc_u/fr/' + USER.me, JSON.stringify(USER.friends));
+        }
+        var their = USER.friendLists[from] || [];
+        if (their.indexOf(USER.me) < 0) {
+          their.push(USER.me);
+          USER.friendLists[from] = their;
+          userPublish('yc_u/fr/' + from, JSON.stringify(their));
+        }
+        setText(document.getElementById('me-friend-hint'), '已添加「' + from + '」为好友');
+      }
+      delete USER.requests[from];
+      userPublish('yc_u/req/' + from + '__' + USER.me, '');
+      saveUserCache();
+      renderMeRequests();
+      renderMeFriends();
+      renderChatFriends();
+    }
+    function renderMeFriends() {
+      var box = document.getElementById('me-friends');
+      clearNode(box);
+      if (!USER.friends.length) { box.appendChild(makeEl('div', 'me-empty', '暂无好友，搜索名称发送邀请吧')); return; }
+      USER.friends.forEach(function (n) {
+        var row = makeEl('div', 'me-item');
+        row.appendChild(makeEl('span', 'me-item__name', n));
+        var b = makeEl('button', 'me-mini', '去聊天');
+        b.type = 'button';
+        b.addEventListener('click', function () { openPage('chat', { friend: n }); });
+        row.appendChild(b);
+        box.appendChild(row);
+      });
+    }
+    function renderMeAll() {
+      renderMeProfile();
+      renderMeStats();
+      renderMeSearch();
+      renderMeRequests();
+      renderMeFriends();
+    }
+    window.userRefresh = renderMeAll;
+
+    /* 聊天页 */
+    function renderChatFriends() {
+      var box = document.getElementById('qq-friends');
+      clearNode(box);
+      var q = (document.getElementById('qq-search').value || '').trim().toLowerCase();
+      var list = USER.friends.filter(function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; });
+      if (!list.length) { box.appendChild(makeEl('div', 'qq-empty', q ? '没有匹配的好友' : '暂无好友')); return; }
+      list.forEach(function (n) {
+        var b = makeEl('button', 'qq-friend' + (n === USER.chatWith ? ' is-active' : ''));
+        b.type = 'button';
+        var av = makeEl('span', 'qq-friend__avatar', n.slice(0, 1));
+        b.appendChild(av);
+        b.appendChild(makeEl('span', 'qq-friend__name', n));
+        b.addEventListener('click', function () { selectChatFriend(n); });
+        box.appendChild(b);
+      });
+    }
+    function selectChatFriend(n) {
+      USER.chatWith = n || '';
+      renderChatFriends();
+      renderChatMessages();
+    }
+    function renderChatMessages() {
+      var box = document.getElementById('qq-msgs');
+      clearNode(box);
+      setText(document.getElementById('qq-chat-title'), USER.chatWith ? ('与 ' + USER.chatWith + ' 聊天') : '选择一个好友开始聊天');
+      if (!USER.chatWith) { box.appendChild(makeEl('div', 'qq-empty', '从左侧选择好友，发送文字或照片')); return; }
+      var msgs = USER.chats[pairKey(USER.me, USER.chatWith)] || [];
+      if (!msgs.length) { box.appendChild(makeEl('div', 'qq-empty', '还没有消息，打个招呼吧')); return; }
+      msgs.forEach(function (m) {
+        var mine = m.f === USER.me;
+        var row = makeEl('div', 'qq-msg' + (mine ? ' qq-msg--me' : ''));
+        row.appendChild(makeEl('div', 'qq-msg__avatar', (m.f || '?').slice(0, 1)));
+        var bubble = makeEl('div', 'qq-bubble');
+        if (m.txt) { bubble.appendChild(makeEl('div', '', m.txt)); }
+        if (m.img) {
+          var im = makeEl('img', '');
+          im.src = m.img;
+          im.alt = '图片';
+          im.addEventListener('click', function () {
+            var w = window.open('', '_blank');
+            if (w) { w.document.write('<img src="' + m.img + '" style="max-width:100%">'); }
+          });
+          bubble.appendChild(im);
+        }
+        row.appendChild(bubble);
+        box.appendChild(row);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendChatMessage(txt, img) {
+      if (!USER.me || !USER.chatWith) { setText(document.getElementById('qq-hint'), '请先选择好友'); return; }
+      txt = (txt || '').trim();
+      if (!txt && !img) { return; }
+      var key = pairKey(USER.me, USER.chatWith);
+      var arr = USER.chats[key] || [];
+      arr.push({ f: USER.me, txt: txt, img: img || '', ts: Date.now() });
+      if (arr.length > 60) { arr = arr.slice(-60); }
+      USER.chats[key] = arr;
+      userPublish('yc_u/chat/' + key, JSON.stringify({ msgs: arr }));
+      saveUserCache();
+      renderChatMessages();
+      setText(document.getElementById('qq-hint'), '');
+    }
+    function compressImage(file, cb) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var scale = Math.min(1, 720 / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function renderChatAll() {
+      renderChatFriends();
+      renderChatMessages();
+    }
+    window.chatRefresh = renderChatAll;
+
+    function handleUserData(topic, body) {
+      var rest = topic.slice(5);
+      var data = null;
+      try { if (body) { data = JSON.parse(body); } } catch (err) { return; }
+      if (rest.indexOf('acc/') === 0) {
+        var name = rest.slice(4);
+        if (data && data.u && data.h) { USER.accounts[name] = data; } else { delete USER.accounts[name]; }
+        renderMeSearch();
+      } else if (rest.indexOf('fr/') === 0) {
+        var owner = rest.slice(3);
+        USER.friendLists[owner] = Array.isArray(data) ? data : [];
+        if (USER.me && owner === USER.me) {
+          USER.friends = USER.friendLists[owner].slice();
+          renderMeFriends();
+          renderChatFriends();
+        }
+      } else if (rest.indexOf('stat/') === 0) {
+        if (USER.me && rest.slice(5) === USER.me) { USER.stats = data; renderMeStats(); }
+      } else if (rest.indexOf('req/') === 0) {
+        var pair = rest.slice(4).split('__');
+        if (USER.me && pair[1] === USER.me) {
+          if (data && data.f) { USER.requests[data.f] = data; }
+          else { delete USER.requests[pair[0]]; }
+          renderMeRequests();
+        } else if (USER.me && pair[0] === USER.me && !data) {
+          delete USER.sent[pair[1]];
+          try { localStorage.setItem(SENT_KEY, JSON.stringify(USER.sent)); } catch (e) {}
+          renderMeSearch();
+        }
+      } else if (rest.indexOf('chat/') === 0 && USER.me) {
+        var k = rest.slice(5);
+        if (k.split('__').indexOf(USER.me) >= 0) {
+          if (data && Array.isArray(data.msgs)) { USER.chats[k] = data.msgs; } else { delete USER.chats[k]; }
+          renderChatMessages();
+        }
+      }
+      saveUserCache();
+    }
+    window.handleUserData = handleUserData;
+
+    function initUserSystem() {
+      try { USER.sent = JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch (e) { USER.sent = {}; }
+      authSubmit.addEventListener('click', submitAuth);
+      authSwitchBtn.addEventListener('click', function () {
+        setAuthMode(USER.mode === 'register' ? 'login' : 'register');
+      });
+      [authName, authPwd, authPwd2].forEach(function (el) {
+        el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { submitAuth(); } });
+      });
+      document.getElementById('me-open-chat').addEventListener('click', function () { openPage('chat'); });
+      document.getElementById('me-logout').addEventListener('click', logout);
+      document.getElementById('me-search-btn').addEventListener('click', renderMeSearch);
+      document.getElementById('me-search').addEventListener('input', renderMeSearch);
+      document.getElementById('qq-rail-me').addEventListener('click', function () { openPage('me'); });
+      document.getElementById('qq-rail-msg').addEventListener('click', function () {});
+      document.getElementById('qq-search').addEventListener('input', renderChatFriends);
+      document.getElementById('qq-send').addEventListener('click', function () {
+        var el = document.getElementById('qq-input');
+        sendChatMessage(el.value, '');
+        el.value = '';
+      });
+      document.getElementById('qq-input').addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          document.getElementById('qq-send').click();
+        }
+      });
+      document.getElementById('qq-img-btn').addEventListener('click', function () {
+        document.getElementById('qq-img-file').click();
+      });
+      document.getElementById('qq-img-file').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (f && /^image\//.test(f.type || '')) {
+          compressImage(f, function (dataUrl) { sendChatMessage('', dataUrl); });
+        }
+        e.target.value = '';
+      });
+      resetCaptcha();
+      renderMeProfile();
+      renderMeStats();
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+      if (saved && saved.name && saved.sess) {
+        loadUserCache(saved.name);
+        ensureUserBroker().then(function () {
+          var acc = USER.accounts[saved.name];
+          if (acc && acc.s && acc.s === saved.sess) {
+            setAuthMode('login');
+            finishLogin(saved.name, saved.sess, true);
+          } else {
+            setAuthMode('login');
+            showAuth();
+          }
+        }).catch(function () {
+          setAuthMode('login');
+          showAuth();
+        });
+      } else {
+        setAuthMode('register');
+        showAuth();
+      }
+    }
+    initUserSystem();
 
     var routeParams = {};
     (location.search || '').replace(/^\?/, '').split('&').forEach(function (pair) {
