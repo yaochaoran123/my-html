@@ -849,7 +849,7 @@
       </div>
       <button class="auth-btn" id="auth-submit" type="button">注册</button>
       <p class="auth-msg" id="auth-msg"></p>
-      <div class="auth-switch"><span id="auth-switch-text">已有账户？</span> <button id="auth-switch-btn" type="button">去登录</button></div>
+      <div class="auth-switch"><span id="auth-switch-text">已有账户？</span> <button id="auth-switch-btn" type="button">去登录</button> · <button id="auth-backend-btn" type="button" style="border:0;background:none;padding:0;color:#555;font-size:12px;text-decoration:underline;cursor:pointer;">后端设置</button></div>
     </div>
   </div>
 
@@ -1101,6 +1101,7 @@
     var codeAllocatedByServer = false;
     var codeAllocatedByRegistry = false;
     function getCodeServiceUrl() {
+      if (API_URL) { return API_URL; }
       try {
         var m = (location.search || '').match(/[?&]codeapi=([^&]+)/);
         if (m) { return decodeURIComponent(m[1]).replace(/\/+$/, ''); }
@@ -3840,6 +3841,7 @@
         var acc = USER.accounts[USER.me] || { u: USER.me, h: '', s: USER.sess };
         acc.av = av;
         USER.accounts[USER.me] = acc;
+        if (API_URL) { apiCall('/api/account/update', 'POST', { name: USER.me, avatar: av }).catch(function () {}); }
         userPublish('yc_u/acc/' + USER.me, JSON.stringify(acc));
         saveUserCache();
         saveLocalAccounts();
@@ -3882,6 +3884,95 @@
         }
       });
     }
+
+    /* ---------- Cloudflare D1 正式后端 ---------- */
+    var BACKEND_KEY = 'yc_backend_url';
+    var API_URL = '';
+    var backendTimer = null;
+    try { API_URL = (localStorage.getItem(BACKEND_KEY) || '').replace(/\/+$/, ''); } catch (e) {}
+    function apiCall(path, method, payload) {
+      if (!API_URL) { return Promise.reject(new Error('backend not configured')); }
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
+      return fetch(API_URL + path, {
+        method: method || 'GET',
+        headers: payload ? { 'Content-Type': 'application/json' } : {},
+        body: payload ? JSON.stringify(payload) : undefined,
+        signal: ctrl ? ctrl.signal : undefined,
+        cache: 'no-store'
+      }).then(function (r) {
+        if (tm) { clearTimeout(tm); }
+        return r.json().then(function (d) { return { status: r.status, data: d }; });
+      }, function (err) {
+        if (tm) { clearTimeout(tm); }
+        throw err;
+      });
+    }
+    function applyBackendData(d) {
+      if (!d || !d.ok) { return; }
+      Object.keys(d.accounts || {}).forEach(function (n) {
+        var a = d.accounts[n];
+        USER.accounts[n] = Object.assign({}, USER.accounts[n] || {}, { u: n, av: a.av || '', t: a.t || 0 });
+      });
+      if (Array.isArray(d.friends)) { USER.friends = d.friends.slice(); }
+      if (d.requests) { USER.requests = d.requests; }
+      if (d.sent) {
+        Object.keys(d.sent).forEach(function (n) { USER.sent[n] = true; });
+        try { localStorage.setItem(SENT_KEY, JSON.stringify(USER.sent)); } catch (e) {}
+      }
+      if (d.chats) { USER.chats = d.chats; }
+      if (d.stats) { USER.stats = { y: d.stats.year, g: d.stats.games || 0, w: d.stats.wins || 0 }; }
+      saveUserCache();
+      saveLocalAccounts();
+      if (USER.me) { renderMeAll(); renderChatAll(); }
+    }
+    function backendSyncOnce() {
+      if (!API_URL || !USER.me) { return Promise.resolve(); }
+      return apiCall('/api/sync?name=' + encodeURIComponent(USER.me)).then(function (r) {
+        applyBackendData(r.data);
+      }).catch(function () {});
+    }
+    function startBackendSync() {
+      if (backendTimer) { clearInterval(backendTimer); backendTimer = null; }
+      if (!API_URL) { return; }
+      backendSyncOnce();
+      backendTimer = setInterval(function () {
+        if (USER.me && !document.hidden) { backendSyncOnce(); }
+      }, 2500);
+    }
+    function openBackendSettings() {
+      openModal('Cloudflare 后端设置', '部署 Worker 后，把地址填在这里（形如 https://xxx.workers.dev），账号、好友、聊天将持久化到 D1。');
+      var box = makeEl('div', 'notice', '');
+      var input = makeEl('input', 'backend-input');
+      input.type = 'url';
+      input.placeholder = 'https://yaochaoran-backend.xxx.workers.dev';
+      input.value = API_URL;
+      input.style.cssText = 'width:100%;box-sizing:border-box;padding:8px;margin-top:10px;background:#fff;color:#111;border:1px solid #111;font-size:14px;';
+      modalBody.appendChild(input);
+      var tip = makeEl('p', 'notice', API_URL ? '当前已连接：' + API_URL : '当前使用公共中继（不填则保持原模式）');
+      modalBody.appendChild(tip);
+      addModalBtn('测试并保存', function () {
+        var u = (input.value || '').trim().replace(/\/+$/, '');
+        if (!u) {
+          API_URL = '';
+          try { localStorage.removeItem(BACKEND_KEY); } catch (e) {}
+          hideModal();
+          setAuthMsg('已切换回公共中继模式');
+          return;
+        }
+        setText(tip, '正在检测后端…');
+        fetch(u + '/api/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d || !d.ok) { throw new Error('健康检查失败'); }
+          API_URL = u;
+          try { localStorage.setItem(BACKEND_KEY, u); } catch (e) {}
+          hideModal();
+          setAuthMsg('已连接 Cloudflare 后端');
+          startBackendSync();
+        }).catch(function () { setText(tip, '连接失败，请检查 Worker 地址与部署状态'); });
+      }, true);
+      addModalBtn('取消', hideModal);
+    }
+
     var authMask = document.getElementById('auth-mask');
     var authTitle = document.getElementById('auth-title');
     var authSub = document.getElementById('auth-sub');
@@ -3934,6 +4025,7 @@
       return ok;
     }
     function ensureUserBroker() {
+      if (API_URL) { return Promise.resolve(); }
       retainedSubscribe('yc_u/#');
       mqttSubscribe('yc_u/#');
       var skipRetained = USER.brokerMode === 'live' && (Date.now() - USER.retainedLastFail < 30000);
@@ -4037,8 +4129,13 @@
       saveLocalAccounts();
       renderMeAll();
       renderChatAll();
+      startBackendSync();
     }
     function logout() {
+      if (API_URL && USER.me) {
+        apiCall('/api/account/update', 'POST', { name: USER.me, sess: '' }).catch(function () {});
+      }
+      if (backendTimer) { clearInterval(backendTimer); backendTimer = null; }
       USER.me = '';
       USER.sess = '';
       USER.chats = {};
@@ -4053,6 +4150,45 @@
       if (!validUserName(name)) { setAuthMsg('名称需为 1~20 位中文、字母、数字或下划线'); return; }
       if (pwd.length < 4) { setAuthMsg('密码至少 4 位'); return; }
       setAuthMsg('正在连接…');
+      if (API_URL) {
+        if (USER.mode === 'register') {
+          if (pwd !== authPwd2.value) { setAuthMsg('两次输入的密码不一致'); return; }
+          var regSalt = randomHex(16), regHash = '';
+          return hashPassword(pwd, regSalt).then(function (hash) {
+            regHash = regSalt + ':' + hash;
+            return apiCall('/api/register', 'POST', { name: name, hash: regHash });
+          }).then(function (r) {
+            if (!r.data.ok) {
+              setAuthMsg(r.data.error === 'NAME_TAKEN' ? '该名称已被注册，请直接登录' : '注册失败，请重试');
+              return;
+            }
+            USER.accounts[name] = { u: name, h: regHash, s: '', t: Date.now() };
+            saveLocalAccounts();
+            authPwd2.value = '';
+            setAuthMode('login');
+            authName.value = name;
+            setAuthMsg('注册成功，请完成滑块验证后登录');
+          }).catch(function () { setAuthMsg('连接服务器失败，请检查网络后重试'); });
+        }
+        if (!USER.capPassed) { setAuthMsg('请先完成滑块人机验证'); return; }
+        return apiCall('/api/account?name=' + encodeURIComponent(name)).then(function (r) {
+          if (!r.data.ok) { setAuthMsg('账户不存在，请先注册'); return null; }
+          var acc = r.data.account;
+          USER.accounts[name] = acc;
+          var parts = String(acc.h).split(':');
+          return hashPassword(pwd, parts[0] || '').then(function (hash) {
+            if ((parts[0] || '') + ':' + hash !== acc.h) { resetCaptcha(); setAuthMsg('密码错误，请重试'); return null; }
+            var token = randomHex(24);
+            return apiCall('/api/login', 'POST', { name: name, hash: acc.h, token: token }).then(function (lr) {
+              if (!lr.data.ok) {
+                setAuthMsg(lr.data.error === 'SESSION_CONFLICT' ? '登录状态冲突，请重试' : '登录失败，请重试');
+                return null;
+              }
+              finishLogin(name, token, authRemember.checked);
+            });
+          });
+        }).catch(function () { setAuthMsg('连接服务器失败，请检查网络后重试'); });
+      }
       var myRec = null, loginToken = null;
       ensureUserBroker().then(function () {
         if (USER.mode === 'register') {
@@ -4226,6 +4362,7 @@
       st.g = (st.g || 0) + 1;
       st.w = (st.w || 0) + (isWin ? 1 : 0);
       USER.stats = st;
+      if (API_URL) { apiCall('/api/stats', 'POST', { name: USER.me, year: y, games: st.g, wins: st.w }).catch(function () {}); }
       userPublish('yc_u/stat/' + USER.me, JSON.stringify(st));
       saveUserCache();
       renderMeStats();
@@ -4260,6 +4397,9 @@
     }
     function sendFriendRequest(to) {
       if (!USER.me || !to || to === USER.me) { return; }
+      if (API_URL) {
+        apiCall('/api/requests', 'POST', { from: USER.me, to: to, payload: { f: USER.me, t: to, ts: Date.now() } }).catch(function () {});
+      }
       userPublish('yc_u/req/' + USER.me + '__' + to, JSON.stringify({ f: USER.me, t: to, ts: Date.now() }));
       USER.sent[to] = true;
       try { localStorage.setItem(SENT_KEY, JSON.stringify(USER.sent)); } catch (e) {}
@@ -4289,6 +4429,10 @@
     }
     function answerFriendRequest(from, accept) {
       if (!USER.me || !USER.requests[from]) { return; }
+      if (API_URL) {
+        if (accept) { apiCall('/api/friends', 'POST', { owner: USER.me, friend: from }).catch(function () {}); }
+        apiCall('/api/requests', 'DELETE', { from: from, to: USER.me }).catch(function () {});
+      }
       if (accept) {
         if (USER.friends.indexOf(from) < 0) {
           USER.friends.push(from);
@@ -4394,6 +4538,9 @@
       arr.push({ f: USER.me, txt: txt, img: img || '', ts: Date.now() });
       if (arr.length > 60) { arr = arr.slice(-60); }
       USER.chats[key] = arr;
+      if (API_URL) {
+        apiCall('/api/chats', 'POST', { sender: USER.me, to: USER.chatWith, txt: txt, img: img || '' }).catch(function () {});
+      }
       userPublish('yc_u/chat/' + key, JSON.stringify({ msgs: arr }));
       saveUserCache();
       renderChatMessages();
@@ -4469,8 +4616,16 @@
 
     function initUserSystem() {
       loadLocalAccounts();
+      var apiParam = (location.search || '').match(/[?&]api=([^&]+)/);
+      if (apiParam) {
+        try {
+          API_URL = decodeURIComponent(apiParam[1]).replace(/\/+$/, '');
+          localStorage.setItem(BACKEND_KEY, API_URL);
+        } catch (e) {}
+      }
       try { USER.sent = JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch (e) { USER.sent = {}; }
       authSubmit.addEventListener('click', submitAuth);
+      document.getElementById('auth-backend-btn').addEventListener('click', openBackendSettings);
       authSwitchBtn.addEventListener('click', function () {
         setAuthMode(USER.mode === 'register' ? 'login' : 'register');
       });
@@ -4521,6 +4676,28 @@
       try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
       if (saved && saved.name && saved.sess) {
         loadUserCache(saved.name);
+        if (API_URL) {
+          apiCall('/api/account?name=' + encodeURIComponent(saved.name)).then(function (r) {
+            if (r.data.ok && r.data.account && r.data.account.s === saved.sess) {
+              USER.accounts[saved.name] = r.data.account;
+              setAuthMode('login');
+              finishLogin(saved.name, saved.sess, true);
+            } else {
+              setAuthMode('login');
+              showAuth();
+            }
+          }).catch(function () {
+            var acc = USER.accounts[saved.name];
+            if (acc && acc.s === saved.sess) {
+              setAuthMode('login');
+              finishLogin(saved.name, saved.sess, true);
+            } else {
+              setAuthMode('login');
+              showAuth();
+            }
+          });
+          return;
+        }
         ensureUserBroker().then(function () {
           var acc = USER.accounts[saved.name];
           if (acc && acc.s && acc.s === saved.sess) {
