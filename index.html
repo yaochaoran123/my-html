@@ -945,13 +945,13 @@
       clearNode(drawerList);
       if (drawerLevel === 'root') {
         setText(drawerHead, '菜单');
-        addDrawerItem('个人', function () { openPage('me'); }, '↗');
-        addDrawerItem('聊天', function () { openPage('chat'); }, '↗');
+        addDrawerItem('个人', function () { openPage('me'); }, '›');
+        addDrawerItem('聊天', function () { openPage('chat'); }, '›');
         addDrawerItem('国际象棋', function () { drawerGame = 'chess'; drawerLevel = 'chess'; renderDrawer(); }, '›');
         addDrawerItem('围棋', function () { drawerGame = 'go'; drawerLevel = 'go'; renderDrawer(); }, '›');
         addDrawerItem('五子棋', function () { drawerGame = 'gomoku'; drawerLevel = 'gomoku'; renderDrawer(); }, '›');
-        addDrawerItem('网页导航', function () { openPage('nav'); }, '↗');
-        addDrawerItem('画图', function () { openPage('paint'); }, '↗');
+        addDrawerItem('网页导航', function () { openPage('nav'); }, '›');
+        addDrawerItem('画图', function () { openPage('paint'); }, '›');
         if (!viewChess.hidden && STRATS[R.kind]) {
           addDrawerItem(KIND_LABEL[R.kind] + ' · 选择模式', function () { drawerGame = R.kind; drawerLevel = R.kind; renderDrawer(); }, '›');
         }
@@ -960,14 +960,14 @@
         setText(drawerHead, KIND_LABEL[kind]);
         addDrawerItem('‹ 返回', function () { drawerLevel = 'root'; renderDrawer(); });
         addDrawerItem('人机对战', function () { closeDrawer(); openRouteDifficultyModal(kind); }, '›');
-        addDrawerItem('自己与自己下棋（单人模式）', function () { openPage(kind, { mode: 'self' }); }, '↗');
+        addDrawerItem('自己与自己下棋（单人模式）', function () { openPage(kind, { mode: 'self' }); }, '›');
         addDrawerItem('联机游玩', function () { drawerGame = kind; drawerLevel = 'online'; renderDrawer(); }, '›');
       } else if (drawerLevel === 'online') {
         setText(drawerHead, '联机游玩 · ' + KIND_LABEL[drawerGame]);
         addDrawerItem('‹ 返回', function () { drawerLevel = drawerGame; renderDrawer(); });
-        addDrawerItem('在线匹配', function () { openPage(drawerGame, { mode: 'online', role: 'match' }); }, '↗');
-        addDrawerItem('我要邀请别人', function () { openPage(drawerGame, { mode: 'online', role: 'host' }); }, '↗');
-        addDrawerItem('输入邀请码', function () { openPage(drawerGame, { mode: 'online', role: 'join' }); }, '↗');
+        addDrawerItem('在线匹配', function () { openPage(drawerGame, { mode: 'online', role: 'match' }); }, '›');
+        addDrawerItem('我要邀请别人', function () { openPage(drawerGame, { mode: 'online', role: 'host' }); }, '›');
+        addDrawerItem('输入邀请码', function () { openPage(drawerGame, { mode: 'online', role: 'join' }); }, '›');
       }
     }
     function hideAllViews() {
@@ -1010,28 +1010,11 @@
       if (window.chatRefresh) { window.chatRefresh(); }
       window.scrollTo(0, 0);
     }
-    function pageUrl(page, params) {
-      var url = location.pathname + '?page=' + encodeURIComponent(page);
-      if (params) {
-        Object.keys(params).forEach(function (k) {
-          if (params[k] !== '' && params[k] !== null && params[k] !== undefined) {
-            url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
-          }
-        });
-      }
-      var m = (location.search || '').match(/[?&]codeapi=([^&]+)/);
-      if (m) { url += '&codeapi=' + m[1]; }
-      return url;
-    }
     function openPage(page, params) {
       closeDrawer();
       hideModal();
-      var url = pageUrl(page, params);
-      var win = null;
-      try { win = window.open(url, '_blank'); } catch (err) {}
-      if (win) { return; }
+      if (!viewChess.hidden && !STRATS[page]) { closeOnline(); }
       applyRoute(page, params);
-      try { history.replaceState(null, '', url); } catch (err) {}
     }
     function applyRoute(page, params) {
       params = params || {};
@@ -2275,7 +2258,7 @@
 
     /* ---------- 三个入口 ---------- */
     function openRouteDifficultyModal(kind) {
-      openModal('人机对战 · ' + KIND_LABEL[kind], '选择电脑难度后跳转到对应的对局页面。');
+      openModal('人机对战 · ' + KIND_LABEL[kind], '选择电脑难度后开始对局。');
       addModalBtn('简单', function () { openPage(kind, { mode: 'ai', difficulty: 'easy' }); }, true);
       addModalBtn('中等', function () { openPage(kind, { mode: 'ai', difficulty: 'medium' }); });
       addModalBtn('困难', function () { openPage(kind, { mode: 'ai', difficulty: 'hard' }); });
