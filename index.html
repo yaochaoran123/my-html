@@ -1281,7 +1281,7 @@
     }
     function dispatchRetained(topic, body) {
       if (topic.indexOf('yc_u/') === 0) {
-        if (window.handleUserData) { window.handleUserData(topic, body); }
+        if (window.handleUserData) { window.handleUserData(topic, body, true); }
         return;
       }
       if (topic.indexOf(REGISTRY_TOPIC_PREFIX) !== 0) { return; }
@@ -3842,6 +3842,7 @@
         USER.accounts[USER.me] = acc;
         userPublish('yc_u/acc/' + USER.me, JSON.stringify(acc));
         saveUserCache();
+        saveLocalAccounts();
         renderMeProfile();
         renderChatFriends();
         renderChatMessages();
@@ -3851,11 +3852,36 @@
       me: '', sess: '', mode: 'register', accounts: {}, friendLists: {},
       stats: null, friends: [], requests: {}, sent: {}, chats: {},
       capPassed: false, capTarget: 150, capY: 45, capX: 0, capBg: null,
-      chatWith: '', brokerReady: false
+      chatWith: '', brokerReady: false, retainedSeen: {}, retainedLastFail: 0
     };
     var SESSION_KEY = 'yc_user_session';
     var SENT_KEY = 'yc_sent_reqs';
     var CACHE_KEY = 'yc_user_cache';
+    var LOCAL_ACCOUNTS_KEY = 'yc_local_accounts';
+    function loadLocalAccounts() {
+      try {
+        var m = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}') || {};
+        Object.keys(m).forEach(function (n) {
+          if (m[n] && m[n].u && m[n].h) {
+            if (!USER.accounts[n] || (m[n].t || 0) >= (USER.accounts[n].t || 0)) {
+              USER.accounts[n] = m[n];
+            }
+          }
+        });
+      } catch (e) {}
+    }
+    function saveLocalAccounts() {
+      try { localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(USER.accounts)); } catch (e) {}
+    }
+    function syncLocalAccountsToRetained() {
+      if (!regMqtt || !regMqtt.connected) { return; }
+      Object.keys(USER.accounts).forEach(function (n) {
+        var rec = USER.accounts[n];
+        if (rec && rec.u && rec.h && !(n in USER.retainedSeen)) {
+          retainedPublish('yc_u/acc/' + n, JSON.stringify(rec));
+        }
+      });
+    }
     var authMask = document.getElementById('auth-mask');
     var authTitle = document.getElementById('auth-title');
     var authSub = document.getElementById('auth-sub');
@@ -3910,16 +3936,35 @@
     function ensureUserBroker() {
       retainedSubscribe('yc_u/#');
       mqttSubscribe('yc_u/#');
-      return Promise.all([
-        retainedConnect(3500).then(function () {
+      var skipRetained = USER.brokerMode === 'live' && (Date.now() - USER.retainedLastFail < 30000);
+      var retainedTask = skipRetained ? Promise.resolve() : retainedConnect(5000).then(function () {
+        retainedSubscribe('yc_u/#');
+        USER.brokerMode = 'retained';
+        USER.retainedLastFail = 0;
+      }, function () {
+        USER.brokerMode = 'live';
+        USER.retainedLastFail = Date.now();
+        return new Promise(function (resolve) { setTimeout(resolve, 600); });
+      }).then(function () {
+        if (USER.brokerMode === 'retained' || skipRetained) { return; }
+        return retainedConnect(4000).then(function () {
           retainedSubscribe('yc_u/#');
           USER.brokerMode = 'retained';
-        }, function () { USER.brokerMode = 'live'; }),
+          USER.retainedLastFail = 0;
+        }, function () { USER.retainedLastFail = Date.now(); });
+      });
+      return Promise.all([
+        retainedTask,
         mqttConnect().then(function () { mqttSubscribe('yc_u/#'); }, function () {})
       ]).then(function () {
         USER.brokerReady = USER.brokerMode === 'retained' || (mqtt && mqtt.connected);
         if (!USER.brokerReady) { throw new Error('no broker'); }
-        return new Promise(function (resolve) { setTimeout(resolve, 1000); });
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            if (USER.brokerMode === 'retained') { syncLocalAccountsToRetained(); }
+            resolve();
+          }, USER.brokerMode === 'retained' ? 1200 : 300);
+        });
       });
     }
     function saveUserCache() {
@@ -3935,7 +3980,11 @@
       try {
         var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
         if (c && c.name === name) {
-          USER.accounts = c.accounts || {};
+          Object.keys(c.accounts || {}).forEach(function (n) {
+            if (!USER.accounts[n] || ((c.accounts[n].t || 0) >= (USER.accounts[n].t || 0))) {
+              USER.accounts[n] = c.accounts[n];
+            }
+          });
           USER.stats = c.stats || null;
           USER.friends = c.friends || [];
           USER.requests = c.requests || {};
@@ -3985,6 +4034,7 @@
       authMask.hidden = true;
       if (USER.accounts[name]) { userPublish('yc_u/acc/' + name, JSON.stringify(USER.accounts[name])); }
       saveUserCache();
+      saveLocalAccounts();
       renderMeAll();
       renderChatAll();
     }
@@ -4011,11 +4061,18 @@
           var salt = randomHex(16);
           return hashPassword(pwd, salt).then(function (hash) {
             myRec = { u: name, h: salt + ':' + hash, s: '', t: Date.now() };
+            USER.accounts[name] = myRec;
+            saveLocalAccounts();
             userPublish('yc_u/acc/' + name, JSON.stringify(myRec));
-            return new Promise(function (resolve) { setTimeout(resolve, 900); });
+            return new Promise(function (resolve) { setTimeout(resolve, USER.brokerMode === 'retained' ? 900 : 300); });
           }).then(function () {
             var cur = USER.accounts[name];
-            if (!cur || cur.h !== myRec.h) { setAuthMsg('该名称已被其他人注册，请换一个'); return; }
+            if (USER.brokerMode === 'retained' && (!cur || cur.h !== myRec.h)) {
+              delete USER.accounts[name];
+              saveLocalAccounts();
+              setAuthMsg('该名称已被其他人注册，请换一个');
+              return;
+            }
             authPwd.value = ''; authPwd2.value = '';
             setAuthMode('login');
             authName.value = name;
@@ -4023,7 +4080,14 @@
           });
         }
         var acc = USER.accounts[name];
-        if (!acc || !acc.h) { setAuthMsg('账户不存在，请先注册'); return; }
+        if (!acc || !acc.h) {
+          if (USER.brokerMode !== 'retained') {
+            setAuthMsg('账户同步服务器暂不可用，未能找到该账户；请稍后重试，或在本机重新注册');
+          } else {
+            setAuthMsg('账户不存在，请先注册');
+          }
+          return;
+        }
         if (!USER.capPassed) { setAuthMsg('请先完成滑块人机验证'); return; }
         var parts = String(acc.h).split(':');
         return hashPassword(pwd, parts[0] || '').then(function (hash) {
@@ -4357,13 +4421,16 @@
     }
     window.chatRefresh = renderChatAll;
 
-    function handleUserData(topic, body) {
+    function handleUserData(topic, body, fromRetained) {
       var rest = topic.slice(5);
       var data = null;
       try { if (body) { data = JSON.parse(body); } } catch (err) { return; }
       if (rest.indexOf('acc/') === 0) {
         var name = rest.slice(4);
-        if (data && data.u && data.h) { USER.accounts[name] = data; } else { delete USER.accounts[name]; }
+        if (fromRetained) { USER.retainedSeen[name] = (data && data.u && data.h) ? (data.t || 1) : -1; }
+        if (data && data.u && data.h) {
+          if (!USER.accounts[name] || (data.t || 0) >= (USER.accounts[name].t || 0)) { USER.accounts[name] = data; }
+        } else { delete USER.accounts[name]; }
         renderMeSearch();
         renderMeProfile();
         renderChatFriends();
@@ -4401,6 +4468,7 @@
     window.handleUserData = handleUserData;
 
     function initUserSystem() {
+      loadLocalAccounts();
       try { USER.sent = JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch (e) { USER.sent = {}; }
       authSubmit.addEventListener('click', submitAuth);
       authSwitchBtn.addEventListener('click', function () {
