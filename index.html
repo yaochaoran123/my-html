@@ -839,6 +839,7 @@
         <div class="auth-field"><label for="auth-pwd">2. 密码</label><input id="auth-pwd" type="password" autocomplete="new-password" placeholder="输入密码"></div>
         <div class="auth-field" id="auth-confirm-wrap"><label for="auth-pwd2">3. 确认密码</label><input id="auth-pwd2" type="password" autocomplete="new-password" placeholder="再次输入密码"></div>
         <div id="auth-cap-wrap" hidden>
+          <div id="turnstile-box" hidden></div>
           <div class="cap-box" id="cap-box">
             <div class="cap-head"><span>滑块人机验证</span><button class="cap-refresh" id="cap-refresh" type="button">换一张</button></div>
             <canvas class="cap-canvas" id="cap-canvas" width="360" height="120"></canvas>
@@ -2109,9 +2110,9 @@
       }
     }
     function showGameOverModal(result) {
-      if (window.recordGameResult) {
-        var myColor = game.mode === 'online' ? game.playerColor : 'w';
-        var winKeys = myColor === 'w' ? ['白方获胜', '白胜'] : ['黑方获胜', '黑胜'];
+      if (window.recordGameResult && game.mode !== 'self' && game.mode !== 'menu') {
+        var myColor = game.mode === 'online' ? game.playerColor : (R.kind === 'chess' ? 'w' : 'b');
+        var winKeys = myColor === 'w' ? ['白方获胜', '白胜', '白方五子连珠'] : ['黑方获胜', '黑胜', '黑方五子连珠'];
         var isWin = winKeys.some(function (k) { return result.indexOf(k) >= 0; });
         window.recordGameResult(isWin);
       }
@@ -3968,9 +3969,55 @@
           hideModal();
           setAuthMsg('已连接 Cloudflare 后端');
           startBackendSync();
+          refreshTurnstileConfig();
         }).catch(function () { setText(tip, '连接失败，请检查 Worker 地址与部署状态'); });
       }, true);
       addModalBtn('取消', hideModal);
+    }
+
+    /* ---------- Cloudflare Turnstile 人机验证（后端配置了密钥时自动启用） ---------- */
+    var TURNSTILE_SITE_KEY = '';
+    var turnstileToken = '';
+    var turnstileWidget = null;
+    function renderTurnstileWidget() {
+      if (!window.turnstile || !TURNSTILE_SITE_KEY || turnstileWidget !== null) { return; }
+      try {
+        turnstileWidget = window.turnstile.render('#turnstile-box', {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: 'light',
+          callback: function (token) { turnstileToken = token; USER.capPassed = true; setAuthMsg(''); },
+          'expired-callback': function () { turnstileToken = ''; USER.capPassed = false; },
+          'error-callback': function () { turnstileToken = ''; USER.capPassed = false; }
+        });
+      } catch (e) {}
+    }
+    function turnstileApply() {
+      var slider = document.getElementById('cap-box');
+      var tsBox = document.getElementById('turnstile-box');
+      var on = !!TURNSTILE_SITE_KEY;
+      slider.hidden = on;
+      tsBox.hidden = !on;
+      if (!on) { return; }
+      if (window.turnstile) {
+        if (turnstileWidget !== null) {
+          turnstileToken = ''; USER.capPassed = false;
+          try { window.turnstile.reset(turnstileWidget); } catch (e) {}
+        } else { renderTurnstileWidget(); }
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true; s.defer = true;
+      s.onload = renderTurnstileWidget;
+      document.head.appendChild(s);
+    }
+    function refreshTurnstileConfig() {
+      if (!API_URL) { TURNSTILE_SITE_KEY = ''; turnstileToken = ''; turnstileApply(); return; }
+      apiCall('/api/health').then(function (r) {
+        TURNSTILE_SITE_KEY = (r.data && r.data.turnstileSiteKey) || '';
+        turnstileToken = ''; USER.capPassed = false;
+        turnstileApply();
+      }).catch(function () {});
     }
 
     var authMask = document.getElementById('auth-mask');
@@ -4106,7 +4153,7 @@
         setText(authSubmit, '登录');
         setText(authSwitchText, '还没有账户？');
         setText(authSwitchBtn, '去注册');
-        resetCaptcha();
+        if (TURNSTILE_SITE_KEY) { turnstileApply(); } else { resetCaptcha(); }
       }
     }
     function showAuth() {
@@ -4151,15 +4198,18 @@
       if (pwd.length < 4) { setAuthMsg('密码至少 4 位'); return; }
       setAuthMsg('正在连接…');
       if (API_URL) {
+        var capMsg = TURNSTILE_SITE_KEY ? '请先完成 Cloudflare 人机验证' : '请先完成滑块人机验证';
         if (USER.mode === 'register') {
           if (pwd !== authPwd2.value) { setAuthMsg('两次输入的密码不一致'); return; }
+          if (TURNSTILE_SITE_KEY && !turnstileToken) { setAuthMsg(capMsg); return; }
           var regSalt = randomHex(16), regHash = '';
           return hashPassword(pwd, regSalt).then(function (hash) {
             regHash = regSalt + ':' + hash;
-            return apiCall('/api/register', 'POST', { name: name, hash: regHash });
+            return apiCall('/api/register', 'POST', { name: name, hash: regHash, turnstileToken: turnstileToken });
           }).then(function (r) {
             if (!r.data.ok) {
-              setAuthMsg(r.data.error === 'NAME_TAKEN' ? '该名称已被注册，请直接登录' : '注册失败，请重试');
+              setAuthMsg(r.data.error === 'NAME_TAKEN' ? '该名称已被注册，请直接登录'
+                : (r.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过，请重新验证' : '注册失败，请重试'));
               return;
             }
             USER.accounts[name] = { u: name, h: regHash, s: '', t: Date.now() };
@@ -4167,21 +4217,25 @@
             authPwd2.value = '';
             setAuthMode('login');
             authName.value = name;
-            setAuthMsg('注册成功，请完成滑块验证后登录');
+            setAuthMsg('注册成功，请完成人机验证后登录');
           }).catch(function () { setAuthMsg('连接服务器失败，请检查网络后重试'); });
         }
-        if (!USER.capPassed) { setAuthMsg('请先完成滑块人机验证'); return; }
+        if (!USER.capPassed) { setAuthMsg(capMsg); return; }
         return apiCall('/api/account?name=' + encodeURIComponent(name)).then(function (r) {
           if (!r.data.ok) { setAuthMsg('账户不存在，请先注册'); return null; }
           var acc = r.data.account;
           USER.accounts[name] = acc;
           var parts = String(acc.h).split(':');
           return hashPassword(pwd, parts[0] || '').then(function (hash) {
-            if ((parts[0] || '') + ':' + hash !== acc.h) { resetCaptcha(); setAuthMsg('密码错误，请重试'); return null; }
+            if ((parts[0] || '') + ':' + hash !== acc.h) {
+              if (TURNSTILE_SITE_KEY) { turnstileApply(); } else { resetCaptcha(); }
+              setAuthMsg('密码错误，请重试'); return null;
+            }
             var token = randomHex(24);
-            return apiCall('/api/login', 'POST', { name: name, hash: acc.h, token: token }).then(function (lr) {
+            return apiCall('/api/login', 'POST', { name: name, hash: acc.h, token: token, turnstileToken: turnstileToken }).then(function (lr) {
               if (!lr.data.ok) {
-                setAuthMsg(lr.data.error === 'SESSION_CONFLICT' ? '登录状态冲突，请重试' : '登录失败，请重试');
+                setAuthMsg(lr.data.error === 'SESSION_CONFLICT' ? '登录状态冲突，请重试'
+                  : (lr.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过，请重新验证' : '登录失败，请重试'));
                 return null;
               }
               finishLogin(name, token, authRemember.checked);
@@ -4672,6 +4726,7 @@
       resetCaptcha();
       renderMeProfile();
       renderMeStats();
+      refreshTurnstileConfig();
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
       if (saved && saved.name && saved.sess) {
