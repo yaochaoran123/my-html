@@ -840,6 +840,7 @@
         <div class="auth-field" id="auth-confirm-wrap"><label for="auth-pwd2">3. 确认密码</label><input id="auth-pwd2" type="password" autocomplete="new-password" placeholder="再次输入密码"></div>
         <div id="auth-cap-wrap" hidden>
           <div id="turnstile-box" hidden></div>
+          <p class="notice" id="turnstile-hint" hidden>正在加载 Cloudflare 人机验证…</p>
           <div class="cap-box" id="cap-box">
             <div class="cap-head"><span>滑块人机验证</span><button class="cap-refresh" id="cap-refresh" type="button">换一张</button></div>
             <canvas class="cap-canvas" id="cap-canvas" width="360" height="120"></canvas>
@@ -3985,10 +3986,24 @@
         turnstileWidget = window.turnstile.render('#turnstile-box', {
           sitekey: TURNSTILE_SITE_KEY,
           theme: 'light',
-          callback: function (token) { turnstileToken = token; USER.capPassed = true; setAuthMsg(''); },
+          callback: function (token) {
+            turnstileToken = token; USER.capPassed = true; setAuthMsg('');
+            document.getElementById('turnstile-hint').hidden = true;
+          },
           'expired-callback': function () { turnstileToken = ''; USER.capPassed = false; },
-          'error-callback': function () { turnstileToken = ''; USER.capPassed = false; }
+          'error-callback': function () {
+            turnstileToken = ''; USER.capPassed = false;
+            setText(document.getElementById('turnstile-hint'), '验证加载失败，请检查网络后刷新页面重试');
+            document.getElementById('turnstile-hint').hidden = false;
+          }
         });
+        setTimeout(function () {
+          var hint = document.getElementById('turnstile-hint');
+          if (TURNSTILE_SITE_KEY && !turnstileToken && hint) {
+            setText(hint, '验证加载较慢，请稍候；若一直不显示，请刷新或检查网络代理');
+            hint.hidden = false;
+          }
+        }, 12000);
       } catch (e) {}
     }
     function turnstileApply() {
@@ -3997,7 +4012,8 @@
       var on = !!TURNSTILE_SITE_KEY;
       slider.hidden = on;
       tsBox.hidden = !on;
-      if (!on) { return; }
+      if (!on) { document.getElementById('turnstile-hint').hidden = true; return; }
+      document.getElementById('turnstile-hint').hidden = false;
       if (window.turnstile) {
         if (turnstileWidget !== null) {
           turnstileToken = ''; USER.capPassed = false;
