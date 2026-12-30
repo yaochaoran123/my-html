@@ -4225,7 +4225,7 @@
           }).then(function (r) {
             if (!r.data.ok) {
               setAuthMsg(r.data.error === 'NAME_TAKEN' ? '该名称已被注册，请直接登录'
-                : (r.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过，请重新验证' : '注册失败，请重试'));
+                : (r.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过（' + ((r.data.codes || []).join(', ') || '请重新验证') + '）' : '注册失败，请重试'));
               return;
             }
             USER.accounts[name] = { u: name, h: regHash, s: '', t: Date.now() };
@@ -4251,7 +4251,7 @@
             return apiCall('/api/login', 'POST', { name: name, hash: acc.h, token: token, turnstileToken: turnstileToken }).then(function (lr) {
               if (!lr.data.ok) {
                 setAuthMsg(lr.data.error === 'SESSION_CONFLICT' ? '登录状态冲突，请重试'
-                  : (lr.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过，请重新验证' : '登录失败，请重试'));
+                  : (lr.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过（' + ((lr.data.codes || []).join(', ') || '请重新验证') + '）' : '登录失败，请重试'));
                 return null;
               }
               finishLogin(name, token, authRemember.checked);
