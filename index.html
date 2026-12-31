@@ -3984,6 +3984,13 @@
     var TURNSTILE_SITE_KEY = '';
     var turnstileToken = '';
     var turnstileWidget = null;
+    var authBusy = false;
+    function turnstileFailMsg(codes) {
+      if (TURNSTILE_SITE_KEY) { turnstileApply(); }
+      var c = (codes || []).join(', ');
+      if (c.indexOf('timeout-or-duplicate') !== -1) { return '人机验证已过期或已被使用，请重新完成验证后再试'; }
+      return '人机验证未通过（' + (c || '请重新验证') + '）';
+    }
     function renderTurnstileWidget() {
       if (!window.turnstile || !TURNSTILE_SITE_KEY || turnstileWidget !== null) { return; }
       try {
@@ -4166,7 +4173,7 @@
         setText(authSwitchBtn, '去登录');
       } else {
         setText(authTitle, '登录');
-        setText(authSub, '完成滑块人机验证后登录');
+        setText(authSub, TURNSTILE_SITE_KEY ? '完成人机验证后登录' : '完成滑块人机验证后登录');
         authConfirmWrap.hidden = true;
         authCapWrap.hidden = false;
         authRememberWrap.hidden = false;
@@ -4212,6 +4219,7 @@
       showAuth();
     }
     function submitAuth() {
+      if (authBusy) { return; }
       var name = (authName.value || '').trim();
       var pwd = authPwd.value || '';
       if (!validUserName(name)) { setAuthMsg('名称需为 1~20 位中文、字母、数字或下划线'); return; }
@@ -4223,13 +4231,15 @@
           if (pwd !== authPwd2.value) { setAuthMsg('两次输入的密码不一致'); return; }
           if (TURNSTILE_SITE_KEY && !turnstileToken) { setAuthMsg(capMsg); return; }
           var regSalt = randomHex(16), regHash = '';
+          authBusy = true;
           return hashPassword(pwd, regSalt).then(function (hash) {
             regHash = regSalt + ':' + hash;
             return apiCall('/api/register', 'POST', { name: name, hash: regHash, turnstileToken: turnstileToken });
           }).then(function (r) {
             if (!r.data.ok) {
+              if (TURNSTILE_SITE_KEY) { turnstileApply(); }
               setAuthMsg(r.data.error === 'NAME_TAKEN' ? '该名称已被注册，请直接登录'
-                : (r.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过（' + ((r.data.codes || []).join(', ') || '请重新验证') + '）' : '注册失败，请重试'));
+                : (r.data.error === 'TURNSTILE_FAILED' ? turnstileFailMsg(r.data.codes) : '注册失败，请重试'));
               return;
             }
             USER.accounts[name] = { u: name, h: regHash, s: '', t: Date.now() };
@@ -4238,9 +4248,10 @@
             setAuthMode('login');
             authName.value = name;
             setAuthMsg('注册成功，请完成人机验证后登录');
-          }).catch(function () { setAuthMsg('连接服务器失败，请检查网络后重试'); });
+          }).catch(function () { setAuthMsg('连接服务器失败，请检查网络后重试'); }).then(function () { authBusy = false; });
         }
         if (!USER.capPassed) { setAuthMsg(capMsg); return; }
+        authBusy = true;
         return apiCall('/api/account?name=' + encodeURIComponent(name)).then(function (r) {
           if (!r.data.ok) { setAuthMsg('账户不存在，请先注册'); return null; }
           var acc = r.data.account;
@@ -4254,14 +4265,15 @@
             var token = randomHex(24);
             return apiCall('/api/login', 'POST', { name: name, hash: acc.h, token: token, turnstileToken: turnstileToken }).then(function (lr) {
               if (!lr.data.ok) {
+                if (lr.data.error !== 'BAD_PASSWORD' && TURNSTILE_SITE_KEY) { turnstileApply(); }
                 setAuthMsg(lr.data.error === 'SESSION_CONFLICT' ? '登录状态冲突，请重试'
-                  : (lr.data.error === 'TURNSTILE_FAILED' ? '人机验证未通过（' + ((lr.data.codes || []).join(', ') || '请重新验证') + '）' : '登录失败，请重试'));
+                  : (lr.data.error === 'TURNSTILE_FAILED' ? turnstileFailMsg(lr.data.codes) : '登录失败，请重试'));
                 return null;
               }
               finishLogin(name, token, authRemember.checked);
             });
           });
-        }).catch(function () { setAuthMsg('连接服务器失败，请检查网络后重试'); });
+        }).catch(function () { setAuthMsg('连接服务器失败，请检查网络后重试'); }).then(function () { authBusy = false; });
       }
       var myRec = null, loginToken = null;
       ensureUserBroker().then(function () {
