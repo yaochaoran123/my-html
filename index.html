@@ -851,7 +851,7 @@
       </div>
       <button class="auth-btn" id="auth-submit" type="button">注册</button>
       <p class="auth-msg" id="auth-msg"></p>
-      <div class="auth-switch"><span id="auth-switch-text">已有账户？</span> <button id="auth-switch-btn" type="button">去登录</button> · <button id="auth-backend-btn" type="button" style="border:0;background:none;padding:0;color:#555;font-size:12px;text-decoration:underline;cursor:pointer;">后端设置</button></div>
+      <div class="auth-switch"><span id="auth-switch-text">已有账户？</span> <button id="auth-switch-btn" type="button">去登录</button></div>
     </div>
   </div>
 
@@ -4699,7 +4699,7 @@
       }
       try { USER.sent = JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch (e) { USER.sent = {}; }
       authSubmit.addEventListener('click', submitAuth);
-      document.getElementById('auth-backend-btn').addEventListener('click', openBackendSettings);
+      /* 后端地址已内置为正式服务，不再提供页面内修改入口 */
       authSwitchBtn.addEventListener('click', function () {
         setAuthMode(USER.mode === 'register' ? 'login' : 'register');
       });
