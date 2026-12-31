@@ -3889,9 +3889,13 @@
 
     /* ---------- Cloudflare D1 正式后端 ---------- */
     var BACKEND_KEY = 'yc_backend_url';
-    var API_URL = '';
+    var DEFAULT_API_URL = 'https://api.yaochaoran.cc.cd';
+    var API_URL = DEFAULT_API_URL;
     var backendTimer = null;
-    try { API_URL = (localStorage.getItem(BACKEND_KEY) || '').replace(/\/+$/, ''); } catch (e) {}
+    try {
+      var rawBackend = localStorage.getItem(BACKEND_KEY);
+      if (rawBackend !== null) { API_URL = rawBackend.replace(/\/+$/, ''); }
+    } catch (e) {}
     function apiCall(path, method, payload) {
       if (!API_URL) { return Promise.reject(new Error('backend not configured')); }
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
