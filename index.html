@@ -647,11 +647,16 @@
 
     /* ============ 商店首页（仿微软商店主页） ============ */
     .store-view {
-      position: relative; z-index: 1; margin: 52px 0 24px; color: #1b1b1b;
-      background: rgba(248, 249, 251, 0.97); border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 14px; overflow: hidden; box-shadow: 0 14px 44px rgba(15, 23, 42, 0.16);
+      position: relative; z-index: 1; min-height: 100svh; color: #1b1b1b;
+      background: #f6f7f9;
     }
     .store-view[hidden] { display: none; }
+    /* 商店页像聊天界面一样平摊铺满整个网页 */
+    body.store-mode::before { display: none; }
+    body.store-mode { background: #f3f4f6; }
+    body.store-mode .page { max-width: none; padding: 0; margin: 0; }
+    body.store-mode .store-top { padding-left: 82px; }
+    body.store-mode .store-body { max-width: 1440px; margin: 0 auto; padding: 20px 32px 34px; }
     .store-top {
       position: sticky; top: 0; z-index: 9; display: flex; align-items: center; gap: 16px;
       padding: 10px 20px; background: rgba(243, 243, 243, 0.97); border-bottom: 1px solid #e3e3e3;
@@ -1147,6 +1152,7 @@
     }
     function hideAllViews() {
       document.body.classList.remove('chat-mode');
+      document.body.classList.remove('store-mode');
       viewStore.hidden = true;
       viewMe.hidden = true;
       viewChess.hidden = true;
@@ -1157,6 +1163,7 @@
     function showStore() {
       hideAllViews();
       viewStore.hidden = false;
+      document.body.classList.add('store-mode');
       document.title = '许多东西';
       if (window.storeRefresh) { window.storeRefresh(); }
       window.scrollTo(0, 0);
