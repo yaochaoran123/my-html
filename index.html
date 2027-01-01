@@ -4769,10 +4769,10 @@
     ];
     var storeBuilt = false, storeSlideIdx = 0, storeTimer = null, storeGroup = 'all', storeHover = false;
     var storeSlideEls = [], storeDotEls = [];
+    var GONGYI_URL = 'http://www.chinagongyi.com.cn/index.html';
     function storeAdModal(ad) {
-      openModal('公益广告 · ' + ad.title, ad.desc);
-      modalBody.appendChild(makeEl('p', 'notice', ad.detail));
-      addModalBtn('知道了', hideModal, true);
+      /* 公益广告「了解更多」等点击：直接跳转中国公益网 */
+      window.open(GONGYI_URL, '_blank', 'noopener');
     }
     function storeGoSlide(i) {
       var n = storeSlideEls.length;
