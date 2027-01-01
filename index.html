@@ -4756,19 +4756,16 @@
       { name: '国际象棋', cat: '棋类对战', group: 'game', icon: '♞', color: 'linear-gradient(135deg,#1e3a8a,#3b82f6)', desc: '人机三档难度、双人同屏、联机对战与在线匹配', kw: 'chess 国际象棋 棋 人机 联机', go: function () { openPage('chess'); } },
       { name: '围棋', cat: '棋类对战', group: 'game', icon: '⚪', color: 'linear-gradient(135deg,#111827,#4b5563)', desc: '标准围棋规则，支持提子、打劫与终局判定', kw: 'go weiqi 围棋 棋', go: function () { openPage('go'); } },
       { name: '五子棋', cat: '棋类对战', group: 'game', icon: '⚫', color: 'linear-gradient(135deg,#7c2d12,#f59e0b)', desc: '五子连珠即胜，支持人机、同屏与联机对战', kw: 'gomoku 五子棋 棋 连珠', go: function () { openPage('gomoku'); } },
-      { name: '在线匹配', cat: '棋类对战', group: 'game', icon: '⚡', color: 'linear-gradient(135deg,#5b21b6,#8b5cf6)', desc: '30 秒内自动匹配对手，超时自动退出等待', kw: 'online 联机 匹配 在线 match', go: function () { openPage('chess', { mode: 'online', role: 'match' }); } },
       { name: '画图板', cat: '创作工具', group: 'tool', icon: '🎨', color: 'linear-gradient(135deg,#065f46,#10b981)', desc: '铅笔、刷子、形状、图层、填充与渐变，一键导出 PNG', kw: 'paint 画图 画画 绘画 导出', go: function () { openPage('paint'); } },
       { name: '好友聊天', cat: '沟通社交', group: 'social', icon: '💬', color: 'linear-gradient(135deg,#1e40af,#3b82f6)', desc: '仿 QQ 三栏聊天，发送文字、图片与表情', kw: 'chat qq 聊天 好友 消息', go: function () { openPage('chat'); } },
-      { name: '网页导航', cat: '网址导航', group: 'nav', icon: '🧭', color: 'linear-gradient(135deg,#9a3412,#f97316)', desc: '100 个精选实用网站，10 大分类一键直达', kw: 'nav 导航 网站 网址 链接', go: function () { openPage('nav'); } },
-      { name: '个人中心', cat: '我的', group: 'me', icon: '👤', color: 'linear-gradient(135deg,#334155,#64748b)', desc: '战绩统计、好友管理、头像设置与登录状态', kw: 'me 个人 账户 头像 战绩 好友', go: function () { openPage('me'); } }
+      { name: '网页导航', cat: '网址导航', group: 'nav', icon: '🧭', color: 'linear-gradient(135deg,#9a3412,#f97316)', desc: '100 个精选实用网站，10 大分类一键直达', kw: 'nav 导航 网站 网址 链接', go: function () { openPage('nav'); } }
     ];
     var STORE_GROUPS = [
       { id: 'all', label: '全部', icon: '🏠' },
       { id: 'game', label: '棋类对战', icon: '♟' },
       { id: 'tool', label: '创作工具', icon: '🎨' },
       { id: 'social', label: '沟通社交', icon: '💬' },
-      { id: 'nav', label: '网址导航', icon: '🧭' },
-      { id: 'me', label: '我的', icon: '👤' }
+      { id: 'nav', label: '网址导航', icon: '🧭' }
     ];
     var storeBuilt = false, storeSlideIdx = 0, storeTimer = null, storeGroup = 'all', storeHover = false;
     var storeSlideEls = [], storeDotEls = [];
