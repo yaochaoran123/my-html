@@ -644,10 +644,160 @@
     .qq-send { min-height: 34px; padding: 6px 22px; border: 1px solid #111; border-radius: 0; background: #1e88e5; color: #fff; font-size: 13px; cursor: pointer; }
     .qq-send:hover { background: #1565c0; }
     .qq-empty { padding: 40px; text-align: center; color: #777; font-size: 13px; }
+
+    /* ============ 商店首页（仿微软商店主页） ============ */
+    .store-view {
+      position: relative; z-index: 1; margin: 52px 0 24px; color: #1b1b1b;
+      background: rgba(248, 249, 251, 0.97); border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 14px 44px rgba(15, 23, 42, 0.16);
+    }
+    .store-view[hidden] { display: none; }
+    .store-top {
+      position: sticky; top: 0; z-index: 9; display: flex; align-items: center; gap: 16px;
+      padding: 10px 20px; background: rgba(243, 243, 243, 0.97); border-bottom: 1px solid #e3e3e3;
+    }
+    .store-brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; white-space: nowrap; min-width: 132px; letter-spacing: 0.04em; }
+    .store-logo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 22px; height: 22px; padding: 3px; background: #fff; border: 1px solid #d6d6d6; border-radius: 4px; box-sizing: border-box; flex: none; }
+    .store-logo i { display: block; border-radius: 1px; }
+    .store-logo i:nth-child(1) { background: #f25022; }
+    .store-logo i:nth-child(2) { background: #7fba00; }
+    .store-logo i:nth-child(3) { background: #00a4ef; }
+    .store-logo i:nth-child(4) { background: #ffb900; }
+    .store-search { flex: 1; max-width: 480px; margin: 0 auto; position: relative; }
+    .store-search input {
+      width: 100%; box-sizing: border-box; height: 34px; border: 1px solid #d0d0d0; border-radius: 6px;
+      background: #fff; padding: 0 36px 0 12px; font-size: 13px; font-family: var(--sans); color: #111; outline: none;
+    }
+    .store-search input:focus { border-color: #0067c0; box-shadow: 0 0 0 2px rgba(0, 103, 192, 0.18); }
+    .store-search__icon { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none; opacity: 0.65; }
+    .store-avatar-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid #c9c9c9; background: #fff;
+      padding: 0; overflow: hidden; cursor: pointer; flex: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .store-avatar-btn:hover { border-color: #0067c0; box-shadow: 0 0 0 2px rgba(0, 103, 192, 0.16); }
+    .store-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .store-body { padding: 18px 22px 26px; }
+    .store-hero { display: grid; grid-template-columns: 2.1fr 1fr; gap: 12px; }
+    .store-carousel { position: relative; height: 300px; border-radius: 10px; overflow: hidden; background: #123; }
+    .store-slide {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 26px 30px; color: #fff; opacity: 0; transition: opacity 0.55s ease; pointer-events: none;
+    }
+    .store-slide.is-active { opacity: 1; pointer-events: auto; }
+    .store-slide__deco { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); font-size: 132px; line-height: 1; opacity: 0.22; pointer-events: none; user-select: none; }
+    .store-slide__tag { align-self: flex-start; font-size: 11px; padding: 2px 9px; border-radius: 4px; background: rgba(255, 255, 255, 0.2); margin-bottom: 10px; letter-spacing: 0.1em; }
+    .store-slide__tag--ad { background: rgba(0, 0, 0, 0.32); }
+    .store-slide__title { font-size: 30px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 8px; line-height: 1.25; position: relative; }
+    .store-slide__desc { font-size: 13px; opacity: 0.92; margin: 0 0 16px; position: relative; max-width: 78%; line-height: 1.6; }
+    .store-slide__btn { align-self: flex-start; border: 0; border-radius: 4px; padding: 7px 24px; font-size: 13px; background: #fff; color: #111; cursor: pointer; position: relative; font-family: var(--sans); }
+    .store-slide__btn:hover { background: #e8f1fb; }
+    .store-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 3; }
+    .store-dot { width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.5); border: 0; padding: 0; cursor: pointer; transition: width 0.2s; }
+    .store-dot.is-active { background: #fff; width: 18px; }
+    .store-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%;
+      border: 0; background: rgba(0, 0, 0, 0.34); color: #fff; cursor: pointer; z-index: 3; font-size: 15px;
+      opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .store-carousel:hover .store-arrow { opacity: 1; }
+    .store-arrow--prev { left: 10px; }
+    .store-arrow--next { right: 10px; }
+    .store-side { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1.25fr 1fr; gap: 12px; height: 300px; }
+    .store-side__card {
+      position: relative; overflow: hidden; border-radius: 10px; padding: 14px 16px; color: #fff;
+      display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; border: 0; text-align: left;
+      font-family: var(--sans); transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .store-side__card:first-child { grid-column: 1 / -1; }
+    .store-side__card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+    .store-side__card b { font-size: 15px; letter-spacing: 0.03em; position: relative; }
+    .store-side__card span { font-size: 11px; opacity: 0.88; margin-top: 3px; position: relative; }
+    .store-side__deco { position: absolute; right: 8px; bottom: -8px; font-size: 54px; opacity: 0.28; line-height: 1; }
+    .store-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 6px; }
+    .store-pill {
+      border: 1px solid #d9d9d9; background: #fff; border-radius: 4px; padding: 6px 15px; font-size: 12px;
+      cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: #222; font-family: var(--sans);
+    }
+    .store-pill:hover { border-color: #b5b5b5; }
+    .store-pill.is-active { background: #0067c0; border-color: #0067c0; color: #fff; }
+    .store-sec { display: flex; align-items: baseline; gap: 8px; font-size: 16px; font-weight: 700; margin: 18px 0 10px; letter-spacing: 0.03em; }
+    .store-sec small { font-size: 11px; font-weight: 400; color: #777; }
+    .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 12px; }
+    .store-card {
+      background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px;
+      display: flex; flex-direction: column; gap: 9px; cursor: pointer; transition: box-shadow 0.15s, transform 0.15s;
+    }
+    .store-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1); transform: translateY(-2px); }
+    .store-card__top { display: flex; gap: 12px; align-items: center; }
+    .store-card__icon {
+      width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: #fff; flex: none; line-height: 1;
+    }
+    .store-card__name { font-size: 14px; font-weight: 600; }
+    .store-card__cat { font-size: 11px; color: #666; margin-top: 2px; }
+    .store-card__desc { font-size: 12px; color: #555; line-height: 1.6; flex: 1; }
+    .store-card__foot { display: flex; justify-content: flex-end; }
+    .store-card__btn {
+      border: 1px solid #c9c9c9; background: #fff; border-radius: 4px; padding: 4px 16px; font-size: 12px;
+      cursor: pointer; color: #111; font-family: var(--sans);
+    }
+    .store-card:hover .store-card__btn { background: #0067c0; border-color: #0067c0; color: #fff; }
+    .store-card[hidden] { display: none; }
+    .store-empty { grid-column: 1 / -1; padding: 34px; text-align: center; color: #777; font-size: 13px; }
+    .store-ads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+    .store-ad { position: relative; overflow: hidden; border-radius: 10px; padding: 15px 18px; color: #fff; min-height: 92px; box-sizing: border-box; cursor: pointer; }
+    .store-ad:hover { filter: brightness(1.06); }
+    .store-ad__tag { font-size: 10px; letter-spacing: 0.14em; opacity: 0.85; }
+    .store-ad__title { font-size: 16px; font-weight: 700; margin: 5px 0 4px; letter-spacing: 0.03em; }
+    .store-ad__desc { font-size: 12px; opacity: 0.9; max-width: 82%; line-height: 1.55; }
+    .store-ad__deco { position: absolute; right: 12px; bottom: -6px; font-size: 54px; opacity: 0.3; line-height: 1; }
+    @media (max-width: 980px) {
+      .store-hero { grid-template-columns: 1fr; }
+      .store-side { height: auto; grid-template-rows: 110px 110px; }
+      .store-ads { grid-template-columns: 1fr; }
+      .store-slide__deco { font-size: 90px; right: 12px; }
+      .store-brand { min-width: 0; }
+    }
+    @media (max-width: 640px) {
+      .store-carousel { height: 240px; }
+      .store-slide__title { font-size: 22px; }
+      .store-slide__desc { max-width: 100%; }
+      .store-arrow { display: none; }
+    }
   </style>
 </head>
 <body data-page-node-id="XZazJYeFksQMc0RZP9AlNQ">
   <div data-page-node-id="0UdHg2MQh26uClEhzPBU9L" class="page">
+    <section class="store-view" id="view-store">
+      <div class="store-top">
+        <div class="store-brand">
+          <span class="store-logo"><i></i><i></i><i></i><i></i></span>
+          <span>许多东西</span>
+        </div>
+        <div class="store-search">
+          <input id="store-search" type="search" placeholder="搜索功能、棋局、工具等" autocomplete="off">
+          <span class="store-search__icon">🔍</span>
+        </div>
+        <button class="store-avatar-btn" id="store-avatar" type="button" title="我的账户"></button>
+      </div>
+      <div class="store-body">
+        <div class="store-hero">
+          <div class="store-carousel" id="store-carousel">
+            <div id="store-slides"></div>
+            <button class="store-arrow store-arrow--prev" id="store-prev" type="button">‹</button>
+            <button class="store-arrow store-arrow--next" id="store-next" type="button">›</button>
+            <div class="store-dots" id="store-dots"></div>
+          </div>
+          <div class="store-side" id="store-side"></div>
+        </div>
+        <div class="store-pills" id="store-pills"></div>
+        <div class="store-sec">全部功能 <small id="store-count"></small></div>
+        <div class="store-grid" id="store-grid"></div>
+        <div class="store-sec" style="margin-top:24px;">公益广告</div>
+        <div class="store-ads" id="store-ads"></div>
+      </div>
+    </section>
     <section class="me-view" id="view-me">
       <div class="me-left">
         <div class="me-account">
@@ -902,6 +1052,7 @@
     var drawerMask = document.getElementById('drawer-mask');
     var drawerHead = document.getElementById('drawer-head');
     var drawerList = document.getElementById('drawer-list');
+    var viewStore = document.getElementById('view-store');
     var viewMe = document.getElementById('view-me');
     var viewChess = document.getElementById('view-chess');
     var viewNav = document.getElementById('view-nav');
@@ -968,6 +1119,7 @@
       clearNode(drawerList);
       if (drawerLevel === 'root') {
         setText(drawerHead, '菜单');
+        addDrawerItem('商店首页', function () { openPage('store'); }, '›');
         addDrawerItem('个人', function () { openPage('me'); }, '›');
         addDrawerItem('聊天', function () { openPage('chat'); }, '›');
         addDrawerItem('国际象棋', function () { drawerGame = 'chess'; drawerLevel = 'chess'; renderDrawer(); }, '›');
@@ -995,11 +1147,19 @@
     }
     function hideAllViews() {
       document.body.classList.remove('chat-mode');
+      viewStore.hidden = true;
       viewMe.hidden = true;
       viewChess.hidden = true;
       viewNav.hidden = true;
       viewPaint.hidden = true;
       viewChat.hidden = true;
+    }
+    function showStore() {
+      hideAllViews();
+      viewStore.hidden = false;
+      document.title = '许多东西';
+      if (window.storeRefresh) { window.storeRefresh(); }
+      window.scrollTo(0, 0);
     }
     function showMe() {
       hideAllViews();
@@ -1043,6 +1203,7 @@
     }
     function applyRoute(page, params) {
       params = params || {};
+      if (page === 'store' || page === 'home' || !page) { showStore(); return; }
       if (page === 'nav') { showNav(); return; }
       if (page === 'paint') { showPaint(); return; }
       if (page === 'chat') {
@@ -1050,7 +1211,7 @@
         if (params && params.friend) { selectChatFriend(params.friend); }
         return;
       }
-      if (page === 'me' || page === 'intro' || !page) { showMe(); return; }
+      if (page === 'me' || page === 'intro') { showMe(); return; }
       if (STRATS[page]) {
         setKind(page);
         closeOnline();
@@ -4455,6 +4616,8 @@
       setText(document.getElementById('me-name'), USER.me || '登录账户名称');
       setAvatar(document.getElementById('me-avatar'), USER.me);
       setAvatar(document.getElementById('qq-me-avatar'), USER.me);
+      var storeAvatar = document.getElementById('store-avatar');
+      if (storeAvatar) { setAvatar(storeAvatar, USER.me); }
     }
     function renderMeStats() {
       var y = new Date().getFullYear();
@@ -4584,6 +4747,206 @@
       renderMeFriends();
     }
     window.userRefresh = renderMeAll;
+
+    /* ============ 商店首页（仿微软商店） ============ */
+    var STORE_ADS = [
+      { icon: '💧', title: '节约用水 从点滴做起', desc: '关紧水龙头，一水多用——每一滴水都值得珍惜', bg: 'linear-gradient(120deg,#0e7490,#0891b2 55%,#22d3ee)',
+        detail: '水是生命之源。洗手涂皂时随手关掉水龙头，淘米水用来浇花，洗衣水拿来拖地——一人一天省下一升水，千万人就能汇成一片湖。' },
+      { icon: '♻️', title: '垃圾分类 从我做起', desc: '可回收物、有害垃圾、厨余垃圾、其他垃圾，四色分明', bg: 'linear-gradient(120deg,#14532d,#16a34a 60%,#84cc16)',
+        detail: '垃圾是放错地方的资源。投放前先分一分：纸张、塑料、金属属于可回收物，电池、过期药品是有害垃圾，剩菜剩饭是厨余垃圾，其余归入其他垃圾。' },
+      { icon: '🛡️', title: '文明上网 谨防诈骗', desc: '不轻信陌生链接，不透露密码与验证码', bg: 'linear-gradient(120deg,#7f1d1d,#dc2626 60%,#f97316)',
+        detail: '陌生链接不点开，中奖信息不轻信，密码和验证码不告诉任何人。遇到可疑情况，先停一停、问一问，再决定。' }
+    ];
+    var STORE_APPS = [
+      { name: '国际象棋', cat: '棋类对战', group: 'game', icon: '♞', color: 'linear-gradient(135deg,#1e3a8a,#3b82f6)', desc: '人机三档难度、双人同屏、联机对战与在线匹配', kw: 'chess 国际象棋 棋 人机 联机', go: function () { openPage('chess'); } },
+      { name: '围棋', cat: '棋类对战', group: 'game', icon: '⚪', color: 'linear-gradient(135deg,#111827,#4b5563)', desc: '标准围棋规则，支持提子、打劫与终局判定', kw: 'go weiqi 围棋 棋', go: function () { openPage('go'); } },
+      { name: '五子棋', cat: '棋类对战', group: 'game', icon: '⚫', color: 'linear-gradient(135deg,#7c2d12,#f59e0b)', desc: '五子连珠即胜，支持人机、同屏与联机对战', kw: 'gomoku 五子棋 棋 连珠', go: function () { openPage('gomoku'); } },
+      { name: '在线匹配', cat: '棋类对战', group: 'game', icon: '⚡', color: 'linear-gradient(135deg,#5b21b6,#8b5cf6)', desc: '30 秒内自动匹配对手，超时自动退出等待', kw: 'online 联机 匹配 在线 match', go: function () { openPage('chess', { mode: 'online', role: 'match' }); } },
+      { name: '画图板', cat: '创作工具', group: 'tool', icon: '🎨', color: 'linear-gradient(135deg,#065f46,#10b981)', desc: '铅笔、刷子、形状、图层、填充与渐变，一键导出 PNG', kw: 'paint 画图 画画 绘画 导出', go: function () { openPage('paint'); } },
+      { name: '好友聊天', cat: '沟通社交', group: 'social', icon: '💬', color: 'linear-gradient(135deg,#1e40af,#3b82f6)', desc: '仿 QQ 三栏聊天，发送文字、图片与表情', kw: 'chat qq 聊天 好友 消息', go: function () { openPage('chat'); } },
+      { name: '网页导航', cat: '网址导航', group: 'nav', icon: '🧭', color: 'linear-gradient(135deg,#9a3412,#f97316)', desc: '100 个精选实用网站，10 大分类一键直达', kw: 'nav 导航 网站 网址 链接', go: function () { openPage('nav'); } },
+      { name: '个人中心', cat: '我的', group: 'me', icon: '👤', color: 'linear-gradient(135deg,#334155,#64748b)', desc: '战绩统计、好友管理、头像设置与登录状态', kw: 'me 个人 账户 头像 战绩 好友', go: function () { openPage('me'); } }
+    ];
+    var STORE_GROUPS = [
+      { id: 'all', label: '全部', icon: '🏠' },
+      { id: 'game', label: '棋类对战', icon: '♟' },
+      { id: 'tool', label: '创作工具', icon: '🎨' },
+      { id: 'social', label: '沟通社交', icon: '💬' },
+      { id: 'nav', label: '网址导航', icon: '🧭' },
+      { id: 'me', label: '我的', icon: '👤' }
+    ];
+    var storeBuilt = false, storeSlideIdx = 0, storeTimer = null, storeGroup = 'all', storeHover = false;
+    var storeSlideEls = [], storeDotEls = [];
+    function storeAdModal(ad) {
+      openModal('公益广告 · ' + ad.title, ad.desc);
+      modalBody.appendChild(makeEl('p', 'notice', ad.detail));
+      addModalBtn('知道了', hideModal, true);
+    }
+    function storeGoSlide(i) {
+      var n = storeSlideEls.length;
+      if (!n) { return; }
+      storeSlideIdx = ((i % n) + n) % n;
+      for (var k = 0; k < n; k++) {
+        storeSlideEls[k].classList.toggle('is-active', k === storeSlideIdx);
+        storeDotEls[k].classList.toggle('is-active', k === storeSlideIdx);
+      }
+    }
+    function applyStoreFilter() {
+      var q = (document.getElementById('store-search').value || '').trim().toLowerCase();
+      var cards = document.getElementById('store-grid').querySelectorAll('.store-card');
+      var shown = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var okGroup = storeGroup === 'all' || c.getAttribute('data-group') === storeGroup;
+        var okText = !q || c.getAttribute('data-name').indexOf(q) !== -1;
+        var show = okGroup && okText;
+        c.hidden = !show;
+        if (show) { shown++; }
+      }
+      var empty = document.getElementById('store-empty');
+      if (empty) { empty.hidden = shown !== 0; }
+      setText(document.getElementById('store-count'), '共 ' + shown + ' 个功能');
+    }
+    function buildStore() {
+      if (storeBuilt) { return; }
+      storeBuilt = true;
+      /* --- 轮播：功能与公益广告穿插 --- */
+      var featureSlides = [
+        { tag: '棋类对战', title: '国际象棋', desc: '人机三档难度 · 双人同屏 · 联机对弈，邀请码自由开局', btn: '开始对弈', icon: '♞', bg: 'linear-gradient(120deg,#0f2a4a,#1e5fa8 55%,#3b82f6)', go: function () { openPage('chess'); } },
+        { tag: '棋类对战', title: '围棋 · 五子棋', desc: '完整规则，提子打劫；五子连珠即胜，也可人机对弈', btn: '打开棋局', icon: '⚫', bg: 'linear-gradient(120deg,#111827,#374151 60%,#6b7280)', go: function () { openPage('go'); } },
+        { tag: '创作工具', title: '画图板', desc: '铅笔、刷子、橡皮、填充、渐变、图层与形状，一键导出 PNG', btn: '去画画', icon: '🎨', bg: 'linear-gradient(120deg,#065f46,#0ca678 60%,#38d9a9)', go: function () { openPage('paint'); } },
+        { tag: '沟通社交', title: '好友聊天', desc: '像 QQ 电脑版一样三栏聊天，表情、照片、文字随时发', btn: '打开聊天', icon: '💬', bg: 'linear-gradient(120deg,#1e3a8a,#1c7ed6 60%,#4dabf7)', go: function () { openPage('chat'); } },
+        { tag: '网址导航', title: '网页导航', desc: '100 个精选实用网站，10 大分类一键直达', btn: '去逛逛', icon: '🧭', bg: 'linear-gradient(120deg,#7c2d12,#f08c00 60%,#ffd43b)', go: function () { openPage('nav'); } }
+      ];
+      var adSlides = STORE_ADS.map(function (ad) {
+        return { ad: true, tag: '公益广告', title: ad.title, desc: ad.desc, btn: '了解更多', icon: ad.icon, bg: ad.bg, go: function () { storeAdModal(ad); } };
+      });
+      var slidesData = [];
+      for (var i = 0; i < Math.max(featureSlides.length, adSlides.length); i++) {
+        if (featureSlides[i]) { slidesData.push(featureSlides[i]); }
+        if (adSlides[i]) { slidesData.push(adSlides[i]); }
+      }
+      var slidesBox = document.getElementById('store-slides');
+      var dotsBox = document.getElementById('store-dots');
+      slidesData.forEach(function (s, idx) {
+        var el = makeEl('div', 'store-slide' + (idx === 0 ? ' is-active' : ''));
+        el.style.background = s.bg;
+        el.appendChild(makeEl('span', 'store-slide__deco', s.icon));
+        el.appendChild(makeEl('span', 'store-slide__tag' + (s.ad ? ' store-slide__tag--ad' : ''), s.tag));
+        el.appendChild(makeEl('div', 'store-slide__title', s.title));
+        el.appendChild(makeEl('div', 'store-slide__desc', s.desc));
+        var sb = makeEl('button', 'store-slide__btn', s.btn);
+        sb.type = 'button';
+        sb.addEventListener('click', s.go);
+        el.appendChild(sb);
+        slidesBox.appendChild(el);
+        storeSlideEls.push(el);
+        var d = makeEl('button', 'store-dot' + (idx === 0 ? ' is-active' : ''));
+        d.type = 'button';
+        d.setAttribute('aria-label', '切换到第 ' + (idx + 1) + ' 张');
+        d.addEventListener('click', function () { storeGoSlide(idx); });
+        dotsBox.appendChild(d);
+        storeDotEls.push(d);
+      });
+      document.getElementById('store-prev').addEventListener('click', function () { storeGoSlide(storeSlideIdx - 1); });
+      document.getElementById('store-next').addEventListener('click', function () { storeGoSlide(storeSlideIdx + 1); });
+      var carousel = document.getElementById('store-carousel');
+      carousel.addEventListener('mouseenter', function () { storeHover = true; });
+      carousel.addEventListener('mouseleave', function () { storeHover = false; });
+      storeTimer = setInterval(function () {
+        if (viewStore.hidden || document.hidden || storeHover) { return; }
+        storeGoSlide(storeSlideIdx + 1);
+      }, 4500);
+      /* --- 右侧三张小卡片 --- */
+      var sideData = [
+        { title: '在线匹配', sub: '30 秒内快速找到对手，超时自动退出', icon: '⚡', bg: 'linear-gradient(120deg,#7c2d12,#dc2626)', go: function () { openPage('chess', { mode: 'online', role: 'match' }); } },
+        { title: '网页导航', sub: '100 个精选网站', icon: '🧭', bg: 'linear-gradient(120deg,#312e81,#4f46e5)', go: function () { openPage('nav'); } },
+        { title: '公益广告', sub: '文明上网 · 谨防诈骗', icon: '🌱', bg: 'linear-gradient(120deg,#134e4a,#0d9488)', go: function () { storeAdModal(STORE_ADS[2]); } }
+      ];
+      var sideBox = document.getElementById('store-side');
+      sideData.forEach(function (c) {
+        var sc = makeEl('button', 'store-side__card');
+        sc.type = 'button';
+        sc.style.background = c.bg;
+        sc.appendChild(makeEl('span', 'store-side__deco', c.icon));
+        sc.appendChild(makeEl('b', '', c.title));
+        sc.appendChild(makeEl('span', '', c.sub));
+        sc.addEventListener('click', c.go);
+        sideBox.appendChild(sc);
+      });
+      /* --- 分类胶囊 --- */
+      var pillsBox = document.getElementById('store-pills');
+      STORE_GROUPS.forEach(function (g) {
+        var p = makeEl('button', 'store-pill' + (g.id === 'all' ? ' is-active' : ''));
+        p.type = 'button';
+        p.appendChild(makeEl('span', '', g.icon));
+        p.appendChild(makeEl('span', '', g.label));
+        p.addEventListener('click', function () {
+          storeGroup = g.id;
+          var all = pillsBox.querySelectorAll('.store-pill');
+          for (var i = 0; i < all.length; i++) { all[i].classList.toggle('is-active', all[i] === p); }
+          applyStoreFilter();
+        });
+        pillsBox.appendChild(p);
+      });
+      /* --- 功能卡片 --- */
+      var gridBox = document.getElementById('store-grid');
+      STORE_APPS.forEach(function (app) {
+        var card = makeEl('div', 'store-card');
+        card.setAttribute('data-name', (app.name + ' ' + app.cat + ' ' + app.kw + ' ' + app.desc).toLowerCase());
+        card.setAttribute('data-group', app.group);
+        var top = makeEl('div', 'store-card__top');
+        var ic = makeEl('div', 'store-card__icon', app.icon);
+        ic.style.background = app.color;
+        top.appendChild(ic);
+        var meta = makeEl('div', '');
+        meta.appendChild(makeEl('div', 'store-card__name', app.name));
+        meta.appendChild(makeEl('div', 'store-card__cat', app.cat));
+        top.appendChild(meta);
+        card.appendChild(top);
+        card.appendChild(makeEl('div', 'store-card__desc', app.desc));
+        var foot = makeEl('div', 'store-card__foot');
+        var btn = makeEl('button', 'store-card__btn', '打开');
+        btn.type = 'button';
+        foot.appendChild(btn);
+        card.appendChild(foot);
+        card.addEventListener('click', app.go);
+        gridBox.appendChild(card);
+      });
+      var empty = makeEl('div', 'store-empty', '没有找到相关功能，换个关键词试试');
+      empty.id = 'store-empty';
+      empty.hidden = true;
+      gridBox.appendChild(empty);
+      var searchInput = document.getElementById('store-search');
+      searchInput.addEventListener('input', applyStoreFilter);
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') { return; }
+        var cards = gridBox.querySelectorAll('.store-card');
+        var vis = [];
+        for (var k = 0; k < cards.length; k++) { if (!cards[k].hidden) { vis.push(cards[k]); } }
+        if (vis.length === 1) { vis[0].click(); }
+      });
+      /* --- 底部公益广告条 --- */
+      var adsBox = document.getElementById('store-ads');
+      STORE_ADS.forEach(function (ad) {
+        var a = makeEl('div', 'store-ad');
+        a.style.background = ad.bg;
+        a.appendChild(makeEl('span', 'store-ad__deco', ad.icon));
+        a.appendChild(makeEl('div', 'store-ad__tag', '公益广告'));
+        a.appendChild(makeEl('div', 'store-ad__title', ad.title));
+        a.appendChild(makeEl('div', 'store-ad__desc', ad.desc));
+        a.addEventListener('click', function () { storeAdModal(ad); });
+        adsBox.appendChild(a);
+      });
+      /* --- 右上角头像 → 个人页 --- */
+      document.getElementById('store-avatar').addEventListener('click', function () { openPage('me'); });
+    }
+    window.storeRefresh = function () {
+      buildStore();
+      applyStoreFilter();
+      var sa = document.getElementById('store-avatar');
+      if (sa) { setAvatar(sa, USER.me); }
+    };
 
     /* 聊天页 */
     function renderChatFriends() {
