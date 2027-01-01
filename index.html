@@ -1112,7 +1112,7 @@
       clearNode(drawerList);
       if (drawerLevel === 'root') {
         setText(drawerHead, '菜单');
-        addDrawerItem('商店首页', function () { openPage('store'); }, '›');
+        addDrawerItem('首页', function () { openPage('store'); }, '›');
         addDrawerItem('个人', function () { openPage('me'); }, '›');
         addDrawerItem('聊天', function () { openPage('chat'); }, '›');
         addDrawerItem('国际象棋', function () { drawerGame = 'chess'; drawerLevel = 'chess'; renderDrawer(); }, '›');
