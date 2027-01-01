@@ -8,12 +8,12 @@
   <link data-page-node-id="DbSqLDL5y2cWDRlWxXjk5o" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.0/chinese-simplified-400.css" rel="stylesheet">
   <style data-page-node-id="XP8D9tqISNIXkNL4btnWJs" data-pnid-children="asoUHh9cMi0OrPicc77cXx">
     :root {
-      --bg: #121212;
-      --ink: #f5f5f5;
-      --ink-soft: rgba(245, 245, 245, 0.7);
-      --ink-faint: rgba(245, 245, 245, 0.48);
-      --accent: #d6d6d6;
-      --line: rgba(245, 245, 245, 0.32);
+      --bg: #ffffff;
+      --ink: #111111;
+      --ink-soft: rgba(17, 17, 17, 0.66);
+      --ink-faint: rgba(17, 17, 17, 0.46);
+      --accent: #111111;
+      --line: rgba(17, 17, 17, 0.28);
       --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
       --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
@@ -198,14 +198,14 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: rgba(34, 34, 34, 0.9);
-      border: 1px solid rgba(245, 245, 245, 0.45);
+      background: #ffffff;
+      border: 1px solid #111111;
       border-radius: 0;
       cursor: pointer;
       z-index: 120;
     }
-    .hamburger span { display: block; width: 100%; height: 2px; background: #f5f5f5; }
-    .hamburger:hover, .hamburger:active { background: #4a4a4a; }
+    .hamburger span { display: block; width: 100%; height: 2px; background: #111111; }
+    .hamburger:hover, .hamburger:active { background: #e8e8e8; }
     .drawer-mask {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
       z-index: 100; opacity: 0; pointer-events: none; transition: opacity 240ms ease;
@@ -213,29 +213,29 @@
     .drawer-mask.is-open { opacity: 1; pointer-events: auto; }
     .drawer {
       position: fixed; top: 0; left: 0; bottom: 0; width: min(320px, 86vw);
-      background: #333333; color: #f2f2f2; border-right: 1px solid #666;
+      background: #ffffff; color: #111111; border-right: 1px solid #111111;
       border-radius: 0; z-index: 110; transform: translateX(-100%);
       transition: transform 260ms cubic-bezier(0.2, 0, 0, 1);
       display: flex; flex-direction: column;
     }
     .drawer.is-open { transform: translateX(0); }
     .drawer__head {
-      padding: 76px 24px 20px; border-bottom: 1px solid #555;
-      font-family: var(--serif); font-size: 18px; letter-spacing: 0.12em; color: #f5f5f5;
+      padding: 76px 24px 20px; border-bottom: 1px solid #111111;
+      font-family: var(--serif); font-size: 18px; letter-spacing: 0.12em; color: #111111;
     }
     .drawer__list { padding: 8px 0; flex: 1; overflow-y: auto; }
     .drawer__item {
       display: flex; align-items: center; justify-content: space-between;
       width: 100%; min-height: 56px; padding: 0 24px;
-      background: transparent; border: 0; border-bottom: 1px solid #3f3f3f;
-      border-radius: 0; color: #f2f2f2; font-family: var(--sans);
+      background: transparent; border: 0; border-bottom: 1px solid #e2e2e2;
+      border-radius: 0; color: #111111; font-family: var(--sans);
       font-size: 16px; letter-spacing: 0.08em; text-align: left; cursor: pointer;
     }
-    .drawer__item:hover, .drawer__item:active { background: #474747; }
-    .drawer__item .arrow { color: #aaa; font-size: 14px; }
+    .drawer__item:hover, .drawer__item:active { background: #ededed; }
+    .drawer__item .arrow { color: #666666; font-size: 14px; }
     .drawer__foot {
-      padding: 16px 24px; border-top: 1px solid #555;
-      font-size: 11px; letter-spacing: 0.14em; color: #9c9c9c;
+      padding: 16px 24px; border-top: 1px solid #e2e2e2;
+      font-size: 11px; letter-spacing: 0.14em; color: #666666;
     }
 
     /* 弹窗：无圆角灰白极简 */
@@ -245,32 +245,32 @@
     }
     .modal-mask[hidden] { display: none; }
     .modal {
-      width: min(400px, 100%); background: #2d2d2d; color: #f2f2f2;
-      border: 1px solid #777; border-radius: 0; padding: 28px 24px 24px;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+      width: min(400px, 100%); background: #ffffff; color: #111111;
+      border: 1px solid #111111; border-radius: 0; padding: 28px 24px 24px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
     }
     .modal__title { margin: 0 0 6px; font-family: var(--serif); font-size: 20px; letter-spacing: 0.08em; }
-    .modal__desc { margin: 0 0 20px; font-size: 13px; line-height: 1.7; color: #bcbcbc; }
+    .modal__desc { margin: 0 0 20px; font-size: 13px; line-height: 1.7; color: #444444; }
     .modal__desc:empty { display: none; }
     .modal__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
     .btn {
-      min-height: 44px; padding: 10px 18px; border: 1px solid #bdbdbd; border-radius: 0;
-      background: transparent; color: #f2f2f2; font-size: 14px; letter-spacing: 0.06em;
+      min-height: 44px; padding: 10px 22px; border: 1px solid #111111; border-radius: 0;
+      background: #ffffff; color: #111111; font-size: 14px; letter-spacing: 0.06em;
       cursor: pointer;
     }
-    .btn:hover, .btn:active { background: #e8e8e8; color: #171717; }
-    .btn--solid { background: #e8e8e8; color: #171717; }
-    .btn--solid:hover, .btn--solid:active { background: #c8c8c8; }
+    .btn:hover, .btn:active { background: #111111; color: #ffffff; }
+    .btn--solid { background: #111111; color: #ffffff; }
+    .btn--solid:hover, .btn--solid:active { background: #333333; color: #ffffff; }
     .code-box {
       font-family: var(--serif); font-size: clamp(28px, 6vw, 40px); letter-spacing: 0.22em;
-      padding: 16px; border: 1px solid #888; background: #1f1f1f; text-align: center; margin: 12px 0;
+      padding: 16px; border: 1px solid #111111; background: #f5f5f5; color: #111111; text-align: center; margin: 12px 0;
     }
     .field {
-      width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #888;
-      border-radius: 0; background: #1f1f1f; color: #f2f2f2; font-size: 20px;
+      width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #111111;
+      border-radius: 0; background: #ffffff; color: #111111; font-size: 20px;
       letter-spacing: 0.28em; text-align: center; font-family: var(--serif);
     }
-    .notice { margin: 12px 0 0; font-size: 13px; color: #e2c4bc; min-height: 20px; line-height: 1.6; }
+    .notice { margin: 12px 0 0; font-size: 13px; color: #8a2c20; min-height: 20px; line-height: 1.6; }
     .notice:empty { display: none; }
 
     /* 国际象棋视图 */
@@ -374,8 +374,8 @@
     }
     .paint-view[hidden] { display: none; }
     .paint-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .paint-title { margin: 0; font-family: var(--serif); font-size: 22px; letter-spacing: 0.12em; }
-    .paint-sub { margin: 0; font-size: 12px; color: var(--ink-faint); letter-spacing: 0.06em; }
+    .paint-title { margin: 0; font-family: var(--serif); font-size: 22px; letter-spacing: 0.12em; color: #f5f5f5; }
+    .paint-sub { margin: 0; font-size: 12px; color: rgba(245, 245, 245, 0.65); letter-spacing: 0.06em; }
     .paint-main { display: flex; gap: 12px; flex: 1; min-height: 0; align-items: stretch; }
     .paint-panel {
       width: 276px; flex: none; max-height: calc(100svh - 170px); overflow-y: auto;
@@ -545,6 +545,18 @@
     .auth-switch { margin-top: 12px; text-align: center; font-size: 12px; color: #444; }
     .auth-switch button { border: 0; background: transparent; color: #111; text-decoration: underline; cursor: pointer; font-size: 12px; }
     .auth-msg { min-height: 20px; margin: 8px 0 0; font-size: 12px; color: #b3261e; }
+    .auth-conflict { margin: 6px 0 4px; padding: 12px; border: 1px solid #b3261e; background: #fff7f6; }
+    .auth-conflict[hidden] { display: none; }
+    .auth-conflict p { margin: 0 0 8px; font-size: 12px; line-height: 1.6; color: #333; }
+    .auth-conflict .auth-conflict__title { font-weight: 700; color: #b3261e; font-size: 13px; }
+    .auth-conflict__btns { display: flex; gap: 8px; }
+    .auth-conflict__btns button {
+      flex: 1; min-height: 34px; padding: 4px 6px; border: 1px solid #111; background: #fff;
+      color: #111; font-size: 12px; cursor: pointer; font-family: var(--sans);
+    }
+    .auth-conflict__btns button:hover { background: #f0f0f0; }
+    .auth-conflict__btns button:first-child { background: #111; color: #fff; }
+    .auth-conflict__btns button:first-child:hover { background: #333; }
     .auth-remember { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 10px 0 14px; cursor: pointer; }
     .auth-remember[hidden] { display: none; }
     .cap-box { margin: 12px 0 6px; border: 1px solid #111; background: #eee; }
@@ -575,7 +587,8 @@
     body.chat-mode .chat-view { height: 100svh; margin: 0; border: 0; min-height: 0; }
     .chat-view[hidden] { display: none; }
     .qq-rail {
-      width: 58px; flex: none; background: #222; color: #eee;
+      width: 58px; flex: none; background: #ffffff; color: #111;
+      border-right: 1px solid #d6d6d6;
       display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0;
     }
     .qq-rail__avatar {
@@ -583,10 +596,10 @@
       display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 18px;
     }
     .qq-rail__btn {
-      width: 40px; height: 40px; border: 0; background: transparent; color: #ddd;
+      width: 40px; height: 40px; border: 0; background: transparent; color: #333;
       font-size: 11px; cursor: pointer;
     }
-    .qq-rail__btn:hover, .qq-rail__btn.is-active { background: #3a3a3a; color: #fff; }
+    .qq-rail__btn:hover, .qq-rail__btn.is-active { background: #e8e8e8; color: #111; }
     .qq-list { width: 232px; flex: none; border-right: 1px solid #c8c8c8; display: flex; flex-direction: column; background: #f2f2f2; }
     .qq-list__head { padding: 14px 12px 10px; border-bottom: 1px solid #d6d6d6; }
     .qq-list__title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; margin-bottom: 8px; }
@@ -1022,6 +1035,14 @@
       </div>
       <button class="auth-btn" id="auth-submit" type="button">注册</button>
       <p class="auth-msg" id="auth-msg"></p>
+      <div class="auth-conflict" id="auth-conflict" hidden>
+        <p class="auth-conflict__title">该账号正在另一台设备上登录</p>
+        <p class="auth-conflict__sub">你可以更换账号登录，或退出那台设备并用本设备登录。</p>
+        <div class="auth-conflict__btns">
+          <button id="auth-conflict-kick" type="button">退出其他设备并登录</button>
+          <button id="auth-conflict-switch" type="button">更换账号登录</button>
+        </div>
+      </div>
       <div class="auth-switch"><span id="auth-switch-text">已有账户？</span> <button id="auth-switch-btn" type="button">去登录</button></div>
     </div>
   </div>
@@ -4102,6 +4123,7 @@
     }
     function applyBackendData(d) {
       if (!d || !d.ok) { return; }
+      if (d.sessionValid === false) { handleSessionKicked(); return; }
       Object.keys(d.accounts || {}).forEach(function (n) {
         var a = d.accounts[n];
         USER.accounts[n] = Object.assign({}, USER.accounts[n] || {}, { u: n, av: a.av || '', t: a.t || 0 });
@@ -4118,9 +4140,21 @@
       saveLocalAccounts();
       if (USER.me) { renderMeAll(); renderChatAll(); }
     }
+    function handleSessionKicked() {
+      if (backendTimer) { clearInterval(backendTimer); backendTimer = null; }
+      USER.me = '';
+      USER.sess = '';
+      USER.chats = {};
+      USER.chatWith = '';
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      showAuth();
+      setAuthMode('login');
+      setAuthMsg('该账号已在其他设备登录，本设备已自动退出');
+    }
     function backendSyncOnce() {
       if (!API_URL || !USER.me) { return Promise.resolve(); }
-      return apiCall('/api/sync?name=' + encodeURIComponent(USER.me)).then(function (r) {
+      var q = '/api/sync?name=' + encodeURIComponent(USER.me) + (USER.sess ? '&tok=' + encodeURIComponent(USER.sess) : '');
+      return apiCall(q).then(function (r) {
         applyBackendData(r.data);
       }).catch(function () {});
     }
@@ -4245,6 +4279,10 @@
     var authRemember = document.getElementById('auth-remember');
     var authSubmit = document.getElementById('auth-submit');
     var authMsg = document.getElementById('auth-msg');
+    var authConflict = document.getElementById('auth-conflict');
+    var authConflictKick = document.getElementById('auth-conflict-kick');
+    var authConflictSwitch = document.getElementById('auth-conflict-switch');
+    var conflictPending = null;
     var authSwitchText = document.getElementById('auth-switch-text');
     var authSwitchBtn = document.getElementById('auth-switch-btn');
     var capBox = document.getElementById('cap-box');
@@ -4347,6 +4385,8 @@
     function setAuthMsg(text) { setText(authMsg, text || ''); }
     function setAuthMode(mode) {
       USER.mode = mode;
+      conflictPending = null;
+      authConflict.hidden = true;
       setAuthMsg('');
       if (mode === 'register') {
         setText(authTitle, '注册');
@@ -4451,11 +4491,22 @@
             var token = randomHex(24);
             return apiCall('/api/login', 'POST', { name: name, hash: acc.h, token: token, turnstileToken: turnstileToken }).then(function (lr) {
               if (!lr.data.ok) {
+                if (lr.data.error === 'SESSION_CONFLICT') {
+                  if (TURNSTILE_SITE_KEY) { turnstileApply(); } else { resetCaptcha(); }
+                  conflictPending = {
+                    name: name, hash: acc.h, token: token, remember: authRemember.checked,
+                    conflictToken: lr.data.conflictToken || ''
+                  };
+                  authConflict.hidden = false;
+                  setAuthMsg('该账号正在另一台设备上登录');
+                  return null;
+                }
                 if (lr.data.error !== 'BAD_PASSWORD' && TURNSTILE_SITE_KEY) { turnstileApply(); }
-                setAuthMsg(lr.data.error === 'SESSION_CONFLICT' ? '登录状态冲突，请重试'
-                  : (lr.data.error === 'TURNSTILE_FAILED' ? turnstileFailMsg(lr.data.codes) : '登录失败，请重试'));
+                setAuthMsg(lr.data.error === 'TURNSTILE_FAILED' ? turnstileFailMsg(lr.data.codes) : '登录失败，请重试');
                 return null;
               }
+              conflictPending = null;
+              authConflict.hidden = true;
               finishLogin(name, token, authRemember.checked);
             });
           });
@@ -5104,6 +5155,36 @@
       }
       try { USER.sent = JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch (e) { USER.sent = {}; }
       authSubmit.addEventListener('click', submitAuth);
+      authConflictKick.addEventListener('click', function () {
+        if (authBusy || !conflictPending) { return; }
+        var p = conflictPending;
+        authBusy = true;
+        authConflict.hidden = true;
+        setAuthMsg('正在退出其他设备…');
+        apiCall('/api/login/takeover', 'POST', { name: p.name, token: p.token, conflictToken: p.conflictToken }).then(function (r) {
+          authBusy = false;
+          if (!r.data || !r.data.ok) {
+            conflictPending = null;
+            setAuthMsg('退出其他设备失败，请重新完成验证后再登录');
+            if (TURNSTILE_SITE_KEY) { turnstileApply(); } else { resetCaptcha(); }
+            return;
+          }
+          conflictPending = null;
+          setAuthMsg('');
+          finishLogin(p.name, p.token, p.remember);
+        }).catch(function () {
+          authBusy = false;
+          setAuthMsg('连接服务器失败，请检查网络后重试');
+        });
+      });
+      authConflictSwitch.addEventListener('click', function () {
+        conflictPending = null;
+        authConflict.hidden = true;
+        authName.value = '';
+        authPwd.value = '';
+        setAuthMsg('');
+        try { authName.focus(); } catch (e) {}
+      });
       /* 后端地址已内置为正式服务，不再提供页面内修改入口 */
       authSwitchBtn.addEventListener('click', function () {
         setAuthMode(USER.mode === 'register' ? 'login' : 'register');
